@@ -1,0 +1,248 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+
+<header class="dr-header">
+
+    <nav class="dr-container dr-navbar">
+
+        <!-- WEBSITE LOGO -->
+
+        <a href="/" class="dr-brand">
+
+            <svg viewBox="0 0 40 44"
+                 class="dr-logo"
+                 aria-hidden="true">
+
+                <path d="M20 2 L37 9 V23
+                Q35 35 20 42
+                Q5 35 3 23 V9 Z"
+                      fill="#2563EB" />
+
+                <path d="M11 21 L17 27 L29 14"
+                      fill="none"
+                      stroke="white"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round" />
+
+            </svg>
+
+            <span>
+
+                Disaster<span class="brand-blue">Ready.</span>
+
+            </span>
+
+        </a>
+
+        <!-- NAVIGATION LINKS -->
+
+        <div class="dr-nav-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/#awareness">
+                Awareness
+            </a>
+
+            <a href="/#preparedness">
+                Preparedness
+            </a>
+
+            <a href="/#practice">
+                Practice
+            </a>
+
+            <a href="/emergency-contacts"
+               class="emergency-nav-link">
+
+                Emergency Contacts
+
+            </a>
+
+        </div>
+
+        <!-- ACCOUNT AND THEME ACTIONS -->
+
+        <div class="nav-account-actions">
+
+            <!-- THEME TOGGLE BUTTON -->
+
+            <button type="button"
+                    class="theme-toggle"
+                    data-theme-toggle="true"
+                    aria-label="Toggle colour theme"
+                    aria-pressed="false"
+                    title="Toggle colour theme">
+
+                <!-- SUN ICON -->
+
+                <svg class="theme-sun"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <circle cx="12"
+                            cy="12"
+                            r="4" />
+
+                    <path d="M12 2v2" />
+
+                    <path d="M12 20v2" />
+
+                    <path d="M4.93 4.93l1.42 1.42" />
+
+                    <path d="M17.65 17.65l1.42 1.42" />
+
+                    <path d="M2 12h2" />
+
+                    <path d="M20 12h2" />
+
+                    <path d="M4.93 19.07l1.42-1.42" />
+
+                    <path d="M17.65 6.35l1.42-1.42" />
+
+                </svg>
+
+                <!-- MOON ICON -->
+
+                <svg class="theme-moon"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M20.985 12.486
+                    a9 9 0 1 1-9.473-9.472
+                    c.405-.022.617.46.402.803
+                    a6.5 6.5 0 0 0 8.268 8.268
+                    c.344-.215.825-.004.803.401" />
+
+                </svg>
+
+            </button>
+
+            <!-- AUTHENTICATION -->
+
+            <AuthorizeView>
+
+                <!-- LOGGED-IN USER -->
+
+                <Authorized>
+
+                    <!-- PERSONAL DASHBOARD -->
+
+                    <a href="/dashboard"
+                       class="nav-user"
+                       data-enhance-nav="false"
+                       aria-label="Open my personal dashboard"
+                       title="My Dashboard">
+
+                        <span class="nav-avatar">
+
+                            @GetInitial(
+                                context.User.Identity?.Name
+                            )
+
+                        </span>
+
+                        <div class="nav-user-details">
+
+                            <span>My Dashboard</span>
+
+                            <strong title="@(context.User.Identity?.Name)">
+
+                                @GetDisplayName(
+                                    context.User.Identity?.Name
+                                )
+
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+                    <!-- SECURE LOGOUT FORM -->
+
+                    <form method="post"
+                          action="/auth/logout"
+                          class="nav-logout-form">
+
+                        <AntiforgeryToken />
+
+                        <input type="hidden"
+                               name="intent"
+                               value="logout" />
+
+                        <button type="submit"
+                                class="nav-logout-button">
+
+                            Logout
+
+                        </button>
+
+                    </form>
+
+                </Authorized>
+
+                <!-- LOGGED-OUT USER -->
+
+                <NotAuthorized>
+
+                    <a href="/account/login"
+                       class="nav-login-link"
+                       data-enhance-nav="false">
+
+                        Login
+
+                    </a>
+
+                    <a href="/account/register"
+                       class="dr-button dr-primary"
+                       data-enhance-nav="false">
+
+                        Register →
+
+                    </a>
+
+                </NotAuthorized>
+
+            </AuthorizeView>
+
+        </div>
+
+    </nav>
+
+</header>
+
+@code {
+
+    // Extract a username from the email address.
+
+    private string GetDisplayName(string? email)
+    {
+        return string.IsNullOrWhiteSpace(email)
+            ? "User"
+            : email.Split('@')[0];
+    }
+
+    // Retrieve the first letter for the avatar.
+
+    private string GetInitial(string? email)
+    {
+        string name = GetDisplayName(email);
+
+        return string.IsNullOrWhiteSpace(name)
+            ? "U"
+            : name[0].ToString().ToUpperInvariant();
+    }
+}

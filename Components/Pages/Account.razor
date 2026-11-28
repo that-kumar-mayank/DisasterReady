@@ -1,0 +1,369 @@
+﻿@page "/account/{Mode}"
+
+@attribute [ExcludeFromInteractiveRouting]
+
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>
+    @(IsRegister ? "Create Account" : "Login") | DisasterReady
+</PageTitle>
+
+<section class="auth-section">
+
+    <div class="dr-container">
+
+        <div class="auth-workspace">
+
+            <!-- LEFT SIDE: BRANDING -->
+
+            <div class="auth-brand-panel">
+
+                <a href="/" class="auth-back-link">
+                    ← Back to Home
+                </a>
+
+                <div class="auth-illustration">
+
+                    <div class="auth-orbit orbit-small"></div>
+
+                    <div class="auth-orbit orbit-medium"></div>
+
+                    <div class="auth-orbit orbit-large"></div>
+
+                    <svg viewBox="0 0 100 110"
+                         class="auth-shield"
+                         aria-hidden="true">
+
+                        <path d="M50 5 L90 20 V55
+                        Q85 90 50 105
+                        Q15 90 10 55 V20 Z"
+                              fill="#60A5FA"
+                              fill-opacity="0.15"
+                              stroke="#93C5FD"
+                              stroke-width="2" />
+
+                        <path d="M28 52 L43 67 L73 35"
+                              fill="none"
+                              stroke="#BFDBFE"
+                              stroke-width="7"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+
+                    </svg>
+
+                </div>
+
+                <span class="auth-brand-label">
+                    YOUR JOURNEY TO PREPAREDNESS
+                </span>
+
+                <h1>
+                    Prepared today.<br />
+                    <span>Safer tomorrow.</span>
+                </h1>
+
+                <p>
+                    Join DisasterReady and take the first step
+                    towards building a more informed,
+                    prepared and resilient community.
+                </p>
+
+                <div class="auth-benefits">
+
+                    <div>
+                        <span>✓</span>
+                        Learn about eight types of disasters
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Practise emergency decision-making
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Build personalised emergency plans
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Access free preparedness resources
+                    </div>
+
+                </div>
+
+                <div class="auth-brand-footer">
+
+                    Disaster<span>Ready.</span>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE: AUTHENTICATION FORM -->
+
+            <div class="auth-form-panel">
+
+                <div class="auth-form-content">
+
+                    <span class="section-label">
+
+                        @(IsRegister
+                            ? "START YOUR JOURNEY"
+                            : "WELCOME BACK")
+
+                    </span>
+
+                    <h2>
+
+                        @(IsRegister
+                            ? "Create your account."
+                            : "Sign in to DisasterReady.")
+
+                    </h2>
+
+                    <p class="auth-description">
+
+                        @(IsRegister
+                            ? "Create a free account to begin your preparedness journey."
+                            : "Welcome back. Continue your disaster preparedness journey.")
+
+                    </p>
+
+                    <!-- STATUS MESSAGE -->
+                    @if (!string.IsNullOrEmpty(Message))
+                    {
+                        <div class="@(IsSuccessMessage
+                             ? "auth-alert auth-success"
+                             : "auth-alert auth-error")"
+                             role="status">
+
+                            @Message
+
+                        </div>
+                    }
+
+                    <!-- LOGIN OR REGISTRATION FORM -->
+
+                    <form method="post"
+                          action="@(IsRegister
+                              ? "/auth/register"
+                              : "/auth/login")"
+                          class="auth-form">
+
+                        <!-- Protection against forged requests -->
+
+                        <AntiforgeryToken />
+
+                        <!-- EMAIL ADDRESS -->
+
+                        <label class="auth-field">
+
+                            <span>Email Address</span>
+
+                            <input type="email"
+                                   name="email"
+                                   placeholder="you@example.com"
+                                   autocomplete="email"
+                                   maxlength="256"
+                                   required />
+
+                        </label>
+
+                        <!-- PASSWORD -->
+
+                        <label class="auth-field">
+
+                            <span>Password</span>
+
+                            <input type="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="@(IsRegister
+                                       ? "new-password"
+                                       : "current-password")"
+                                   minlength="@(IsRegister ? 10 : 1)"
+                                   maxlength="128"
+                                   required />
+
+                        </label>
+
+                        @if (IsRegister)
+                        {
+                            <!-- CONFIRM PASSWORD -->
+
+                            <label class="auth-field">
+
+                                <span>Confirm Password</span>
+
+                                <input type="password"
+                                       name="confirmPassword"
+                                       placeholder="Enter your password again"
+                                       autocomplete="new-password"
+                                       minlength="10"
+                                       maxlength="128"
+                                       required />
+
+                            </label>
+
+                            <!-- PASSWORD REQUIREMENTS -->
+
+                            <div class="password-requirements">
+
+                                <strong>
+                                    Password requirements
+                                </strong>
+
+                                <ul>
+
+                                    <li>At least 10 characters</li>
+
+                                    <li>One uppercase letter</li>
+
+                                    <li>One lowercase letter</li>
+
+                                    <li>One number</li>
+
+                                    <li>One special character</li>
+
+                                </ul>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- REMEMBER ME -->
+
+                            <label class="remember-me">
+
+                                <input type="checkbox"
+                                       name="remember"
+                                       value="true" />
+
+                                <span>Remember me</span>
+
+                            </label>
+                        }
+
+                        <!-- SUBMIT BUTTON -->
+
+                        <button type="submit"
+                                class="dr-button dr-primary auth-submit">
+
+                            @(IsRegister
+                                ? "Create Account"
+                                : "Sign In") →
+
+                        </button>
+
+                    </form>
+
+                    <!-- SWITCH BETWEEN LOGIN AND REGISTER -->
+
+                    <div class="auth-divider">
+                        <span>or</span>
+                    </div>
+
+                    <div class="auth-switch">
+
+                        @if (IsRegister)
+                        {
+                            <p>
+                                Already have an account?
+
+                                <a href="/account/login"
+                                   data-enhance-nav="false">
+
+                                    Sign In
+
+                                </a>
+                            </p>
+                        }
+                        else
+                        {
+                            <p>
+                                New to DisasterReady?
+
+                                <a href="/account/register"
+                                   data-enhance-nav="false">
+
+                                    Create an Account
+
+                                </a>
+                            </p>
+                        }
+
+                    </div>
+
+                    <div class="auth-privacy">
+
+                        <span>🔒</span>
+
+                        <p>
+                            Passwords are securely hashed
+                            using ASP.NET Core Identity.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Receives login or register from the URL.
+    [Parameter]
+    public string Mode { get; set; } = "login";
+
+    // Receives the operation status from the URL.
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? Status { get; set; }
+
+    // Determine whether to display registration.
+    private bool IsRegister =>
+        string.Equals(
+            Mode,
+            "register",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+    // Identify successful operations.
+    private bool IsSuccessMessage =>
+        Status == "registered" ||
+        Status == "logged-out";
+
+    // Display the appropriate status message.
+    private string Message =>
+        Status switch
+        {
+            "registered" =>
+                "Account created successfully! You can now sign in.",
+
+            "logged-out" =>
+                "You have been logged out successfully.",
+
+            "invalid-email" =>
+                "Please enter a valid email address.",
+
+            "weak-password" =>
+                "Your password must satisfy all the password requirements.",
+
+            "password-mismatch" =>
+                "The passwords do not match.",
+
+            "registration-failed" =>
+                "Unable to create the account. Check your details or try signing in.",
+
+            "invalid-login" =>
+                "Unable to sign in. Check your credentials or try again later.",
+
+            _ => ""
+        };
+}

@@ -1,0 +1,594 @@
+﻿
+/* =========================================
+   KNOWLEDGE QUIZ - PAGE LAYOUT
+   ========================================= */
+
+.quiz-section {
+    padding: 65px 0 85px;
+}
+
+.quiz-container {
+    max-width: 850px;
+}
+
+.quiz-setup-card,
+.quiz-question-card,
+.quiz-result-card,
+.quiz-review-card {
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 12px 35px #2563EB08;
+}
+
+    .quiz-setup-card h2,
+    .quiz-result-card h2 {
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin: 15px 0;
+        color: #142D4E;
+    }
+
+.quiz-description {
+    color: #64748B;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   QUIZ SETUP
+   ========================================= */
+
+.quiz-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 30px 0;
+}
+
+    .quiz-info-grid > div {
+        background: #EFF6FF;
+        border: 1px solid #DBEAFE;
+        border-radius: 15px;
+        padding: 24px 15px;
+        text-align: center;
+    }
+
+    .quiz-info-grid strong {
+        display: block;
+        font-size: 32px;
+        font-weight: 800;
+        color: #2563EB;
+    }
+
+    .quiz-info-grid span {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+.quiz-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+    .quiz-field label {
+        font-size: 15px;
+        font-weight: 700;
+        color: #142D4E;
+    }
+
+    .quiz-field select {
+        width: 100%;
+        padding: 15px 18px;
+        background: #F5F8FF;
+        color: #142D4E;
+        border: 1px solid #BFDBFE;
+        border-radius: 10px;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+        .quiz-field select:focus {
+            outline: 3px solid #DBEAFE;
+            border-color: #2563EB;
+        }
+
+.quiz-start-button {
+    width: 100%;
+    min-height: 52px;
+}
+
+/* =========================================
+   ACTIVE QUIZ
+   ========================================= */
+
+.quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.quiz-category {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.quiz-counter {
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.quiz-live-score {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #64748B;
+    font-size: 13px;
+    gap: 12px;
+}
+
+    .quiz-live-score strong {
+        color: #2563EB;
+    }
+
+.quiz-question-title {
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 800;
+    line-height: 1.4;
+    color: #142D4E;
+    margin: 30px 0;
+}
+
+/* =========================================
+   ANSWER OPTIONS
+   ========================================= */
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    background: #F8FAFF;
+    border: 1px solid #DBEAFE;
+    border-radius: 13px;
+    padding: 18px;
+    text-align: left;
+    color: #142D4E;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+    .quiz-option:hover:not(:disabled) {
+        background: #EFF6FF;
+        border-color: #2563EB;
+        transform: translateX(4px);
+    }
+
+    .quiz-option:disabled {
+        cursor: default;
+        opacity: 1;
+    }
+
+.option-letter {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: #DBEAFE;
+    color: #2563EB;
+    font-weight: 800;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.option-text {
+    flex: 1;
+    font-weight: 500;
+}
+
+.answer-symbol {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+/* CORRECT ANSWER */
+
+.option-correct {
+    background: #ECFDF5;
+    border-color: #86EFAC;
+    color: #047857;
+}
+
+    .option-correct .option-letter {
+        background: #D1FAE5;
+        color: #047857;
+    }
+
+/* INCORRECT ANSWER */
+
+.option-incorrect {
+    background: #FEF2F2;
+    border-color: #FCA5A5;
+    color: #B91C1C;
+}
+
+    .option-incorrect .option-letter {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }
+
+.option-neutral {
+    background: #F8FAFC;
+    color: #64748B;
+}
+
+/* =========================================
+   ANSWER FEEDBACK
+   ========================================= */
+
+.quiz-feedback {
+    padding: 22px;
+    border-radius: 13px;
+    margin-top: 25px;
+}
+
+    .quiz-feedback h3 {
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .quiz-feedback p {
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 8px;
+    }
+
+        .quiz-feedback p:last-child {
+            margin-bottom: 0;
+        }
+
+.correct-feedback {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #047857;
+}
+
+.incorrect-feedback {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+}
+
+/* =========================================
+   QUIZ CONTROLS
+   ========================================= */
+
+.quiz-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+    .quiz-controls button:disabled {
+        background: #CBD5E1;
+        color: #475569;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+.quiz-secondary-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 13px 22px;
+    background: white;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    color: #2563EB;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .quiz-secondary-button:hover {
+        background: #EFF6FF;
+    }
+
+/* =========================================
+   QUIZ RESULT
+   ========================================= */
+
+.quiz-result-card {
+    text-align: center;
+}
+
+.quiz-trophy {
+    display: grid;
+    place-items: center;
+    width: 85px;
+    height: 85px;
+    background: #EFF6FF;
+    border-radius: 25px;
+    font-size: 43px;
+    margin: 0 auto 25px;
+}
+
+.score-ring {
+    display: grid;
+    place-items: center;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: conic-gradient( #2563EB var(--score), #DBEAFE 0 );
+    margin: 35px auto;
+}
+
+.score-ring-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: white;
+}
+
+    .score-ring-inner strong {
+        color: #2563EB;
+        font-size: 44px;
+        font-weight: 800;
+    }
+
+    .score-ring-inner span {
+        color: #64748B;
+        font-size: 14px;
+    }
+
+.result-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.result-stat {
+    background: #EFF6FF;
+    border-radius: 13px;
+    padding: 20px 12px;
+}
+
+    .result-stat strong {
+        display: block;
+        color: #2563EB;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .result-stat span {
+        font-size: 13px;
+        color: #64748B;
+    }
+
+.correct-stat {
+    background: #ECFDF5;
+}
+
+    .correct-stat strong {
+        color: #059669;
+    }
+
+.incorrect-stat {
+    background: #FEF2F2;
+}
+
+    .incorrect-stat strong {
+        color: #DC2626;
+    }
+
+.result-note {
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+/* =========================================
+   PERFORMANCE AND ANSWER REVIEW
+   ========================================= */
+
+.quiz-review-card {
+    margin-top: 25px;
+}
+
+    .quiz-review-card h2 {
+        color: #142D4E;
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 25px;
+    }
+
+.category-performance {
+    margin: 25px 0;
+}
+
+.category-performance-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+    .category-performance-heading strong {
+        color: #142D4E;
+        font-size: 15px;
+    }
+
+    .category-performance-heading span {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+.category-performance .progress-track {
+    height: 9px;
+    margin: 12px 0;
+}
+
+.review-item {
+    border: 1px solid #DBEAFE;
+    border-radius: 14px;
+    padding: 25px;
+    margin-top: 20px;
+}
+
+    .review-item h3 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #142D4E;
+        margin: 15px 0 20px;
+    }
+
+.review-wrong {
+    font-size: 14px;
+    color: #B91C1C;
+}
+
+.review-correct {
+    font-size: 14px;
+    color: #047857;
+}
+
+.review-explanation {
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.8;
+    border-top: 1px solid #DBEAFE;
+    padding-top: 15px;
+    margin-bottom: 0;
+}
+
+/* =========================================
+   OFFICIAL RESOURCE NOTE
+   ========================================= */
+
+.quiz-resource-note {
+    margin-top: 30px;
+    font-size: 13px;
+    color: #64748B;
+    text-align: center;
+    line-height: 1.8;
+}
+
+    .quiz-resource-note a {
+        display: inline-block;
+        color: #2563EB;
+        font-weight: 700;
+        margin-left: 5px;
+    }
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .quiz-section {
+        padding: 40px 0 55px;
+    }
+
+    .quiz-setup-card,
+    .quiz-question-card,
+    .quiz-result-card,
+    .quiz-review-card {
+        padding: 22px;
+        border-radius: 18px;
+    }
+
+    .quiz-info-grid,
+    .result-stat-grid {
+        gap: 8px;
+    }
+
+        .quiz-info-grid > div,
+        .result-stat {
+            padding: 15px 6px;
+        }
+
+            .quiz-info-grid strong,
+            .result-stat strong {
+                font-size: 25px;
+            }
+
+            .quiz-info-grid span,
+            .result-stat span {
+                font-size: 11px;
+            }
+
+    .quiz-option {
+        padding: 13px;
+        gap: 10px;
+        font-size: 14px;
+    }
+
+    .option-letter {
+        width: 32px;
+        height: 32px;
+    }
+
+    .quiz-controls {
+        flex-wrap: wrap;
+    }
+
+        .quiz-controls button {
+            flex: 1;
+        }
+
+    .quiz-counter {
+        font-size: 12px;
+    }
+
+    .review-item {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .quiz-option,
+    .quiz-secondary-button {
+        transition: none;
+    }
+
+        .quiz-option:hover:not(:disabled) {
+            transform: none;
+        }
+}

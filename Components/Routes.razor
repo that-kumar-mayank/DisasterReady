@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
+@using DisasterReady.Components.Layout
+@using DisasterReady.Components.Pages
+
+<Router AppAssembly="typeof(Program).Assembly"
+        NotFoundPage="typeof(NotFound)">
+
+    <Found Context="routeData">
+
+        <AuthorizeRouteView RouteData="routeData"
+                            DefaultLayout="typeof(MainLayout)">
+
+            <NotAuthorized>
+
+                <section class="dr-section">
+
+                    <div class="dr-container">
+
+                        <div class="readiness-card">
+
+                            <span class="section-label">
+                                ACCOUNT REQUIRED
+                            </span>
+
+                            <h2>Access Restricted</h2>
+
+                            <p>
+                                Please sign in to access
+                                this page.
+                            </p>
+
+                            <a href="/account/login"
+                               class="dr-button dr-primary"
+                               data-enhance-nav="false">
+
+                                Sign In →
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </NotAuthorized>
+
+            <Authorizing>
+
+                <section class="dr-section">
+
+                    <div class="dr-container">
+
+                        <p role="status">
+                            Verifying your account...
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </Authorizing>
+
+        </AuthorizeRouteView>
+
+        <FocusOnNavigate RouteData="routeData"
+                         Selector="h1" />
+
+    </Found>
+
+</Router>

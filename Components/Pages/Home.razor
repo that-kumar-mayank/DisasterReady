@@ -1,0 +1,528 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@using DisasterReady.Models
+@using DisasterReady.Data
+
+@inherits PreparednessPage<ChecklistState>
+
+<PageTitle>DisasterReady | Prepare Today, Stay Safe Tomorrow</PageTitle>
+
+<!-- HERO SECTION -->
+
+<section class="dr-hero">
+
+    <div class="dr-container hero-grid">
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                <span class="status-dot"></span>
+                PREPARED TODAY. SAFER TOMORROW.
+            </div>
+
+            <h1>
+                Be aware.<br />
+                Be prepared.<br />
+                <span>Be disaster ready.</span>
+            </h1>
+
+            <p>
+                Empower yourself, your family and your community
+                with the knowledge, skills and resources needed
+                to prepare for unexpected disasters.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#preparedness"
+                   class="dr-button dr-primary">
+
+                    Start Preparing →
+
+                </a>
+
+                <a href="#awareness"
+                   class="dr-button dr-outline">
+
+                    Explore Disasters
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="hero-glow"></div>
+
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-orbit orbit-three"></div>
+
+            <div class="hero-shield">
+
+                <svg viewBox="0 0 100 110"
+                     aria-hidden="true">
+
+                    <path d="M50 5 L90 20 V55
+                    Q85 90 50 105
+                    Q15 90 10 55 V20 Z"
+                          fill="#60A5FA"
+                          fill-opacity="0.15"
+                          stroke="#93C5FD"
+                          stroke-width="2" />
+
+                    <path d="M28 52 L43 67 L73 35"
+                          fill="none"
+                          stroke="#BFDBFE"
+                          stroke-width="7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+
+                </svg>
+
+            </div>
+
+            <div class="floating-tag tag-one">
+                ✓ Stay Informed
+            </div>
+
+            <div class="floating-tag tag-two">
+                ✓ Stay Prepared
+            </div>
+
+            <div class="floating-tag tag-three">
+                ✓ Stay Safe
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- WEBSITE STATISTICS -->
+
+<section class="dr-container stats-grid">
+
+    <div class="stat-item">
+        <strong>@Disasters.Count</strong>
+        <span>Disaster Categories</span>
+    </div>
+
+    <div class="stat-item">
+        <strong>@QuizData.GetAll().Count</strong>
+        <span>Quiz Questions</span>
+    </div>
+
+    <div class="stat-item">
+        <strong>@ScenarioData.GetAll().Count</strong>
+        <span>Training Scenarios</span>
+    </div>
+
+    <div class="stat-item">
+        <strong>100%</strong>
+        <span>Free to Learn</span>
+    </div>
+
+</section>
+
+<!-- DISASTER AWARENESS -->
+
+<section class="dr-section" id="awareness">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            01 — DISASTER AWARENESS
+        </span>
+
+        <h2>Understand the risks.</h2>
+
+        <p class="section-description">
+
+            Knowledge is the first step towards safety.
+            Explore different types of disasters and understand
+            the risks associated with them.
+
+        </p>
+
+        <div class="disaster-grid">
+
+            @foreach (var disaster in Disasters)
+            {
+                <a href="@($"/awareness/{disaster.Id}")"
+                   class="disaster-card clickable-card">
+
+                    <div class="disaster-icon">
+                        @disaster.Icon
+                    </div>
+
+                    <h3>@disaster.Name</h3>
+
+                    <p>@disaster.Description</p>
+
+                    <span class="learn-more">
+                        Learn More →
+                    </span>
+
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PREPAREDNESS CHECKLIST -->
+
+<section class="dr-section preparedness-section"
+         id="preparedness">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            02 — EMERGENCY PREPAREDNESS
+        </span>
+
+        <h2>How prepared are you?</h2>
+
+        <p class="section-description">
+
+            Take your first step towards emergency readiness
+            by completing these essential preparation tasks.
+
+        </p>
+
+        <div class="readiness-card">
+
+            <div class="readiness-heading">
+
+                <div>
+
+                    <h3>Your preparedness progress</h3>
+
+                    <p aria-live="polite">
+                        @CompletedTasks of @Tasks.Length
+                        tasks completed
+                    </p>
+
+                </div>
+
+                <strong>@(Progress)%</strong>
+
+            </div>
+
+            <!-- PROGRESS BAR -->
+
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Preparedness progress"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="@Progress">
+
+                <div class="progress-fill"
+                     style="@($"width: {Progress}%")">
+                </div>
+
+            </div>
+
+            <!-- CHECKLIST -->
+            @for (int i = 0; i < Tasks.Length; i++)
+            {
+                int index = i;
+
+                <label class="preparation-task">
+
+                    <input type="checkbox"
+                           checked="@State.Completed[index]"
+                           disabled="@(!Ready || Busy)"
+                           @onchange="e => ChangeTaskAsync(index, e)" />
+
+                    <span>@Tasks[index]</span>
+
+                </label>
+            }
+
+            <!-- CHECKLIST ACTIONS -->
+
+            <div style="display:flex;
+                flex-wrap:wrap;
+                gap:12px;">
+
+                <button type="button"
+                        class="dr-button dr-primary"
+                        disabled="@(!Ready || Busy)"
+                        @onclick="ResetChecklist">
+
+                    Reset Checklist
+
+                </button>
+
+                @if (SignedIn)
+                {
+                    <button type="button"
+                            class="dr-button dr-primary"
+                            disabled="@(!Ready || Busy)"
+                            @onclick="SaveChecklist">
+
+                        @(Busy ? "Saving..." : "Save Progress")
+
+                    </button>
+                }
+
+            </div>
+
+            @if (Progress == 100)
+            {
+                <div class="completion-message">
+
+                    ✓ Great work! You have completed
+                    all five introductory preparation tasks.
+
+                </div>
+            }
+
+            <!-- DATABASE STATUS -->
+
+            <div style="margin-top:20px;
+                padding:16px;
+                border-radius:12px;
+                border:1px solid #BFDBFE;
+                background:#EFF6FF;">
+
+                <strong style="color:#142D4E;">
+
+                    @(SignedIn
+                        ? "Automatic Progress Saving"
+                        : "Guest Mode")
+
+                </strong>
+
+                <p role="status"
+                   style="margin:8px 0;color:#475569;">
+
+                    @Message
+
+                </p>
+
+                @if (SignedIn)
+                {
+                    <a href="/dashboard"
+                       data-enhance-nav="false"
+                       class="learn-more">
+
+                        View My Dashboard →
+
+                    </a>
+                }
+                else
+                {
+                    <a href="/account/login"
+                       data-enhance-nav="false"
+                       class="learn-more">
+
+                        Sign in to save your progress →
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- INTERACTIVE LEARNING -->
+
+<section class="dr-section" id="practice">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            03 — INTERACTIVE LEARNING &amp; PREPAREDNESS
+        </span>
+
+        <h2>Knowledge builds confidence.</h2>
+
+        <p class="section-description">
+
+            Explore interactive tools designed to improve
+            your disaster awareness and preparedness.
+
+        </p>
+
+        <div class="disaster-grid">
+
+            <!-- KNOWLEDGE QUIZ -->
+
+            <a href="/quiz"
+               class="disaster-card clickable-card">
+
+                <div class="disaster-icon">🧠</div>
+
+                <h3>Knowledge Quiz</h3>
+
+                <p>
+
+                    Test your knowledge with 24 interactive
+                    disaster management questions, instant
+                    feedback and detailed explanations.
+
+                </p>
+
+                <span class="learn-more">
+                    Start Quiz →
+                </span>
+
+            </a>
+
+            <!-- SCENARIO SIMULATOR -->
+
+            <a href="/scenario"
+               class="disaster-card clickable-card">
+
+                <div class="disaster-icon">🎯</div>
+
+                <h3>Scenario Simulator</h3>
+
+                <p>
+
+                    Experience eight fictional disaster scenarios,
+                    make emergency decisions and receive
+                    personalised decision feedback.
+
+                </p>
+
+                <span class="learn-more">
+                    Start Simulation →
+                </span>
+
+            </a>
+
+            <!-- EMERGENCY KIT BUILDER -->
+
+            <a href="/emergency-kit"
+               class="disaster-card clickable-card">
+
+                <div class="disaster-icon">🎒</div>
+
+                <h3>Emergency Kit Builder</h3>
+
+                <p>
+
+                    Create a personalised emergency supply kit
+                    based on your household size and
+                    preparation duration.
+
+                </p>
+
+                <span class="learn-more">
+                    Build Your Kit →
+                </span>
+
+            </a>
+
+            <!-- FAMILY EMERGENCY PLANNER -->
+
+            <a href="/family-plan"
+               class="disaster-card clickable-card">
+
+                <div class="disaster-icon">👨‍👩‍👧‍👦</div>
+
+                <h3>Family Emergency Planner</h3>
+
+                <p>
+
+                    Create a personalised household emergency
+                    plan with family members, emergency contacts
+                    and evacuation arrangements.
+
+                </p>
+
+                <span class="learn-more">
+                    Create Your Plan →
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Identifies this module in the database.
+    protected override string Module => "checklist";
+
+    // Retrieve all disaster information.
+    private readonly List<Disaster> Disasters =
+        DisasterData.GetAll();
+
+    // Preparedness checklist.
+    private readonly string[] Tasks =
+    {
+        "I have prepared an emergency kit.",
+
+        "My family has an emergency plan.",
+
+        "I know my emergency contact numbers.",
+
+        "I know my local evacuation routes.",
+
+        "I know where to receive official disaster alerts."
+    };
+
+    // Count completed tasks.
+    private int CompletedTasks =>
+        State.Completed.Count(completed => completed);
+
+    // Calculate completion percentage.
+    private int Progress =>
+        CompletedTasks * 100 / Tasks.Length;
+
+    // Update a checkbox and automatically save.
+    private async Task ChangeTaskAsync(
+        int index,
+        ChangeEventArgs e)
+    {
+        if (!Ready || Busy)
+        {
+            return;
+        }
+
+        State.Completed[index] = e.Value is true;
+
+        await SaveChecklist();
+    }
+
+    // Permanently save the checklist.
+    private async Task SaveChecklist()
+    {
+        await SaveProgressAsync(
+            CompletedTasks,
+            Tasks.Length
+        );
+    }
+
+    // Reset the checklist and save the reset.
+    private async Task ResetChecklist()
+    {
+        if (!Ready || Busy)
+        {
+            return;
+        }
+
+        State = new ChecklistState();
+
+        await SaveChecklist();
+    }
+}

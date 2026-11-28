@@ -1,0 +1,48 @@
+﻿@inherits LayoutComponentBase
+
+<!-- Navigation bar -->
+<NavMenu />
+
+<!-- Main page content -->
+<main class="website-main">
+    @Body
+</main>
+
+<!-- Footer -->
+<footer class="website-footer">
+    <div class="dr-container footer-content">
+
+        <div>
+            <h2>Disaster<span>Ready.</span></h2>
+            <p>Prepared today. Safer tomorrow.</p>
+        </div>
+
+        <div>
+            <h4>Quick Links</h4>
+            <a href="/">Home</a>
+            <a href="/#awareness">Disaster Awareness</a>
+            <a href="/#preparedness">Preparedness</a>
+        </div>
+
+        <div>
+            <h4>Emergency Assistance</h4>
+            <p>India Emergency Helpline</p>
+            <a class="emergency-number" href="tel:112">
+                112
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © @DateTime.Now.Year DisasterReady.
+        All rights reserved.
+    </div>
+</footer>
+
+<!-- Default Blazor error message -->
+<div id="blazor-error-ui" data-nosnippet>
+    An unexpected error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">×</span>
+</div>

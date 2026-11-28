@@ -1,0 +1,116 @@
+﻿
+/* PAGE LAYOUT */
+
+.not-found-section {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    padding: 60px 0;
+}
+
+/* ERROR CARD */
+
+.not-found-card {
+    max-width: 850px;
+    margin: auto;
+    padding: 55px 35px;
+    text-align: center;
+    background: var(--dr-theme-surface, #FFFFFF);
+    border: 1px solid var(--dr-theme-border, #DBEAFE);
+    border-radius: 25px;
+    box-shadow: 0 15px 45px #2563EB0A;
+}
+
+.not-found-icon {
+    display: grid;
+    place-items: center;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 28px;
+    background: var(--dr-theme-secondary, #EFF6FF);
+    border-radius: 50%;
+    font-size: 44px;
+}
+
+/* ERROR CODE */
+
+.not-found-code {
+    color: var(--dr-theme-accent, #2563EB);
+    font-size: clamp(80px, 12vw, 145px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -5px;
+    margin: 18px 0;
+}
+
+/* TEXT */
+
+.not-found-card h1 {
+    color: var(--dr-theme-heading, #142D4E);
+    font-size: clamp(25px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+}
+
+.not-found-card p {
+    color: var(--dr-theme-muted, #64748B);
+    max-width: 550px;
+    margin: 0 auto 30px;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* BUTTONS */
+
+.not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.not-found-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px;
+    background: var(--dr-theme-secondary, #EFF6FF);
+    border: 1px solid var(--dr-theme-border, #DBEAFE);
+    color: var(--dr-theme-accent, #2563EB);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .not-found-secondary:hover {
+        border-color: #60A5FA;
+        color: var(--dr-theme-accent, #2563EB);
+    }
+
+/* FOOTER */
+
+.not-found-footer {
+    border-top: 1px solid var(--dr-theme-border, #DBEAFE);
+    color: var(--dr-theme-muted, #64748B);
+    margin-top: 35px;
+    padding-top: 25px;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+    .not-found-section {
+        padding: 30px 0;
+    }
+
+    .not-found-card {
+        padding: 35px 20px;
+    }
+
+    .not-found-actions > a {
+        width: 100%;
+    }
+}

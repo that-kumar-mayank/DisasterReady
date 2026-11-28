@@ -1,0 +1,701 @@
+﻿@page "/emergency-kit"
+@rendermode InteractiveServer
+
+@using DisasterReady.Models
+@using DisasterReady.Data
+
+@inherits PreparednessPage<EmergencyKitState>
+
+<PageTitle>Emergency Kit Builder | DisasterReady</PageTitle>
+
+<!-- PAGE HEADER -->
+
+<section class="detail-hero">
+
+    <div class="dr-container">
+
+        <a href="/#practice" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="detail-hero-content">
+
+            <div class="detail-icon">🎒</div>
+
+            <div>
+
+                <span class="detail-label">
+                    EMERGENCY PREPAREDNESS
+                </span>
+
+                <h1>Emergency Kit Builder</h1>
+
+                <p>
+
+                    Create a personalised emergency supply kit
+                    based on your household size and
+                    preparation duration.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HOUSEHOLD CONFIGURATION -->
+
+<section class="kit-section">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            01 — PERSONALISE YOUR KIT
+        </span>
+
+        <h2>Prepare for your household.</h2>
+
+        <fieldset disabled="@(!Ready || Busy)"
+                  style="border:0;padding:0;">
+
+            <div class="kit-configuration">
+
+                <div class="kit-field">
+
+                    <label for="household-size">
+                        Household Size
+                    </label>
+
+                    <select id="household-size"
+                            @bind="State.HouseholdSize"
+                            @bind:after="ConfigurationChanged">
+
+                        @for (int i = 1; i <= 20; i++)
+                        {
+                            <option value="@i">
+                                @i @(i == 1 ? "person" : "people")
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="kit-field">
+
+                    <label for="preparation-days">
+                        Preparation Duration
+                    </label>
+
+                    <select id="preparation-days"
+                            @bind="State.PreparationDays"
+                            @bind:after="ConfigurationChanged">
+
+                        @for (int i = 1; i <= 14; i++)
+                        {
+                            <option value="@i">
+                                @i @(i == 1 ? "day" : "days")
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </fieldset>
+
+        <!-- SUPPLY CALCULATIONS -->
+
+        <div class="kit-summary-grid">
+
+            <article class="kit-summary-card">
+
+                <div class="kit-summary-icon">💧</div>
+
+                <span>Estimated Water Requirement</span>
+
+                <strong>@WaterRequired litres</strong>
+
+                <p>
+
+                    Based on a planning estimate of
+                    5 litres per person per day.
+
+                </p>
+
+            </article>
+
+            <article class="kit-summary-card">
+
+                <div class="kit-summary-icon">🍱</div>
+
+                <span>Food Requirement</span>
+
+                <strong>@FoodRequired person-days</strong>
+
+                <p>
+
+                    Non-perishable food supplies sufficient
+                    for your household and selected duration.
+
+                </p>
+
+            </article>
+
+            <article class="kit-summary-card">
+
+                <div class="kit-summary-icon">👥</div>
+
+                <span>Household Coverage</span>
+
+                <strong>@State.HouseholdSize people</strong>
+
+                <p>
+
+                    Emergency supplies planned for
+                    @State.PreparationDays days.
+
+                </p>
+
+            </article>
+
+        </div>
+
+        <p class="kit-note">
+
+            These are introductory planning estimates.
+            Actual needs vary with climate, age, health,
+            sanitation requirements and official guidance.
+
+        </p>
+
+    </div>
+
+</section>
+
+<!-- EMERGENCY CHECKLIST -->
+
+<section class="kit-section kit-checklist-section">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            02 — ESSENTIAL EMERGENCY SUPPLIES
+        </span>
+
+        <h2>Build your emergency kit.</h2>
+
+        <!-- KIT PROGRESS -->
+
+        <div class="kit-progress-card">
+
+            <div class="readiness-heading">
+
+                <div>
+
+                    <h3>Your emergency kit progress</h3>
+
+                    <p>
+
+                        @CompletedItems of @Items.Count
+                        supply items prepared
+
+                    </p>
+
+                </div>
+
+                <strong>@(Progress)%</strong>
+
+            </div>
+
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Emergency kit progress"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="@Progress">
+
+                <div class="progress-fill"
+                     style="@($"width: {Progress}%")">
+                </div>
+
+            </div>
+
+            <div class="kit-status">
+
+                <span role="status">@Message</span>
+
+                <span>
+
+                    @(SignedIn
+                        ? "Personal Emergency Kit"
+                        : "Guest Mode")
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- CATEGORY CARDS -->
+
+        <div class="kit-category-grid">
+
+            @foreach (var category in Items.GroupBy(i => i.Category))
+            {
+                <article class="kit-category-card">
+
+                    <div class="kit-category-heading">
+
+                        <h3>@category.Key</h3>
+
+                        <span>
+
+                            @category.Count(i => IsPrepared(i.Id))
+                            /
+                            @category.Count()
+
+                        </span>
+
+                    </div>
+
+                    @foreach (var item in category)
+                    {
+                        <label class="kit-check-item"
+                               @key="item.Id">
+
+                            <input type="checkbox"
+                                   checked="@IsPrepared(item.Id)"
+                                   disabled="@(!Ready || Busy)"
+                                   @onchange="e => ChangeItem(item.Id, e)" />
+
+                            <div>
+
+                                <strong>@item.Name</strong>
+
+                                <p>@GetQuantity(item)</p>
+
+                            </div>
+
+                        </label>
+                    }
+
+                </article>
+            }
+
+        </div>
+
+        <!-- SAFETY INFORMATION -->
+
+        <div class="kit-safety-note">
+
+            <h3>⚠ Important Safety Information</h3>
+
+            <p>
+
+                Review emergency supplies regularly.
+                Replace expired food and medicines, check
+                battery condition and account for individual
+                household requirements.
+
+            </p>
+
+            <p>
+
+                This checklist is an educational planning aid.
+                Follow official disaster preparedness guidance
+                for your locality.
+
+            </p>
+
+            <a href="https://ndma.gov.in/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Visit National Disaster Management Authority ↗
+
+            </a>
+
+        </div>
+
+        <!-- SAVE AND RESET ACTIONS -->
+
+        <div class="kit-progress-card">
+
+            <h3>Save your emergency kit</h3>
+
+            <p>
+
+                Save your household configuration and
+                checklist so you can continue preparing
+                the next time you sign in.
+
+            </p>
+
+            <div style="display:flex;
+                flex-wrap:wrap;
+                gap:12px;">
+
+                @if (SignedIn)
+                {
+                    <button type="button"
+                            class="dr-button dr-primary"
+                            disabled="@(!Ready || Busy)"
+                            @onclick="SaveKit">
+
+                        @(Busy
+                            ? "Saving..."
+                            : "💾 Save Emergency Kit")
+
+                    </button>
+
+                    <a href="/dashboard"
+                       data-enhance-nav="false"
+                       class="dr-button dr-primary">
+
+                        View Dashboard →
+
+                    </a>
+                }
+                else
+                {
+                    <a href="/account/login"
+                       data-enhance-nav="false"
+                       class="dr-button dr-primary">
+
+                        Sign In to Save →
+
+                    </a>
+                }
+
+                <button type="button"
+                        class="dr-button dr-primary"
+                        disabled="@(!Ready || Busy)"
+                        @onclick="ResetChecklist">
+
+                    Reset Checklist
+
+                </button>
+
+                <a href="/"
+                   class="dr-button dr-primary">
+
+                    ← Return to Home
+
+                </a>
+
+            </div>
+
+            <p role="status"
+               style="margin-top:18px;color:#475569;">
+
+                @Message
+
+            </p>
+
+            @if (SignedIn)
+            {
+                <p class="kit-note">
+
+                    Remember to save after changing any
+                    supply items or household settings.
+
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Unique database module name.
+    protected override string Module => "emergency-kit";
+
+    // Model representing a supply item.
+    private record KitItem(
+        string Id,
+        string Category,
+        string Name,
+        string Quantity,
+        bool IsQuantityDependent = false
+    );
+
+    // =========================================
+    // EMERGENCY KIT SUPPLIES
+    // =========================================
+
+    private readonly List<KitItem> Items = new()
+    {
+        // WATER AND FOOD - 4 ITEMS
+
+        new(
+            "water",
+            "💧 Water & Food",
+            "Drinking and Essential Water",
+            "",
+            true
+        ),
+
+        new(
+            "food",
+            "💧 Water & Food",
+            "Non-perishable Food",
+            "",
+            true
+        ),
+
+        new(
+            "can-opener",
+            "💧 Water & Food",
+            "Manual Can Opener",
+            "1 manual can opener"
+        ),
+
+        new(
+            "utensils",
+            "💧 Water & Food",
+            "Eating Utensils",
+            "Suitable for all household members",
+            true
+        ),
+
+        // FIRST AID AND MEDICAL - 3 ITEMS
+
+        new(
+            "first-aid",
+            "🩹 First Aid & Medical",
+            "First Aid Kit",
+            "1 complete first aid kit"
+        ),
+
+        new(
+            "medications",
+            "🩹 First Aid & Medical",
+            "Essential Medications",
+            "According to individual medical requirements",
+            true
+        ),
+
+        new(
+            "medical-supplies",
+            "🩹 First Aid & Medical",
+            "Personal Medical Supplies",
+            "According to household requirements",
+            true
+        ),
+
+        // HYGIENE AND SANITATION - 3 ITEMS
+
+        new(
+            "hygiene",
+            "🧼 Hygiene & Sanitation",
+            "Personal Hygiene Supplies",
+            "Suitable for household size and duration",
+            true
+        ),
+
+        new(
+            "sanitizer",
+            "🧼 Hygiene & Sanitation",
+            "Soap and Hand Sanitizer",
+            "Adequate supply for household use",
+            true
+        ),
+
+        new(
+            "garbage-bags",
+            "🧼 Hygiene & Sanitation",
+            "Garbage Bags",
+            "Suitable for waste collection",
+            true
+        ),
+
+        // COMMUNICATION AND LIGHTING - 3 ITEMS
+
+        new(
+            "flashlight",
+            "🔦 Communication & Lighting",
+            "Flashlight",
+            "At least 1 working flashlight"
+        ),
+
+        new(
+            "batteries",
+            "🔦 Communication & Lighting",
+            "Spare Batteries and Power Bank",
+            "Compatible with household devices"
+        ),
+
+        new(
+            "radio",
+            "🔦 Communication & Lighting",
+            "Battery-powered Radio",
+            "1 working radio"
+        ),
+
+        // IMPORTANT DOCUMENTS - 3 ITEMS
+
+        new(
+            "identity",
+            "📁 Important Documents",
+            "Identity Documents",
+            "Copies for household members",
+            true
+        ),
+
+        new(
+            "contacts",
+            "📁 Important Documents",
+            "Emergency Contact List",
+            "1 printed and updated copy"
+        ),
+
+        new(
+            "cash",
+            "📁 Important Documents",
+            "Emergency Cash",
+            "An affordable household reserve"
+        ),
+
+        // SAFETY EQUIPMENT - 4 ITEMS
+
+        new(
+            "whistle",
+            "🛡️ Safety Equipment",
+            "Emergency Whistle",
+            "At least 1"
+        ),
+
+        new(
+            "blankets",
+            "🛡️ Safety Equipment",
+            "Blankets",
+            "Suitable for every household member",
+            true
+        ),
+
+        new(
+            "clothing",
+            "🛡️ Safety Equipment",
+            "Spare Clothing",
+            "Suitable for household members and climate",
+            true
+        ),
+
+        new(
+            "backpack",
+            "🛡️ Safety Equipment",
+            "Emergency Backpack",
+            "Suitable portable storage for essential items"
+        )
+    };
+
+    // =========================================
+    // CALCULATIONS
+    // =========================================
+
+    private int WaterRequired =>
+        State.HouseholdSize *
+        State.PreparationDays * 5;
+
+    private int FoodRequired =>
+        State.HouseholdSize *
+        State.PreparationDays;
+
+    private int CompletedItems =>
+        Items.Count(i => IsPrepared(i.Id));
+
+    private int Progress =>
+        CompletedItems * 100 / Items.Count;
+
+    // Check whether an item has been prepared.
+    private bool IsPrepared(string id)
+    {
+        return State.PreparedItems.Contains(id);
+    }
+
+    // Calculate the required supply quantity.
+    private string GetQuantity(KitItem item)
+    {
+        return item.Id switch
+        {
+            "water" => $"{WaterRequired} litres",
+
+            "food" => $"{FoodRequired} person-days of food",
+
+            _ => item.Quantity
+        };
+    }
+
+    // =========================================
+    // CHECKLIST OPERATIONS
+    // =========================================
+
+    private void ChangeItem(
+        string id,
+        ChangeEventArgs e)
+    {
+        if (!Ready || Busy)
+        {
+            return;
+        }
+
+        if (e.Value is true)
+        {
+            if (!State.PreparedItems.Contains(id))
+            {
+                State.PreparedItems.Add(id);
+            }
+        }
+        else
+        {
+            State.PreparedItems.Remove(id);
+        }
+    }
+
+    // Reset quantity-dependent items when configuration changes.
+    private void ConfigurationChanged()
+    {
+        var dependentItems = Items
+            .Where(i => i.IsQuantityDependent)
+            .Select(i => i.Id)
+            .ToHashSet();
+
+        State.PreparedItems.RemoveAll(
+            id => dependentItems.Contains(id)
+        );
+    }
+
+    // Permanently save the emergency kit.
+    private async Task SaveKit()
+    {
+        await SaveProgressAsync(
+            CompletedItems,
+            Items.Count
+        );
+    }
+
+    // Reset the checklist and save the reset for signed-in users.
+    private async Task ResetChecklist()
+    {
+        if (!Ready || Busy)
+        {
+            return;
+        }
+
+        State.PreparedItems.Clear();
+
+        if (SignedIn)
+        {
+            await SaveKit();
+        }
+    }
+}

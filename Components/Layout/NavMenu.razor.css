@@ -1,0 +1,194 @@
+
+/* =========================================
+   NAVIGATION LAYOUT
+   ========================================= */
+
+.dr-navbar {
+    gap: 20px;
+}
+
+.dr-nav-links {
+    gap: 20px;
+}
+
+.dr-brand {
+    flex-shrink: 0;
+}
+
+/* =========================================
+   EMERGENCY NAVIGATION LINK
+   ========================================= */
+
+.dr-nav-links .emergency-nav-link {
+    color: #B91C1C;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+    .dr-nav-links .emergency-nav-link:hover {
+        color: #DC2626;
+    }
+
+/* =========================================
+   ACCOUNT ACTIONS
+   ========================================= */
+
+.nav-account-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.nav-login-link {
+    color: #2563EB;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 5px;
+}
+
+    .nav-login-link:hover {
+        color: #1D4ED8;
+    }
+
+.nav-account-actions > .dr-button {
+    white-space: nowrap;
+}
+
+/* =========================================
+   LOGGED-IN USER
+   ========================================= */
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: #DBEAFE;
+    color: #2563EB;
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.nav-user-details {
+    display: flex;
+    flex-direction: column;
+    max-width: 110px;
+}
+
+    .nav-user-details span {
+        color: #64748B;
+        font-size: 10px;
+    }
+
+    .nav-user-details strong {
+        color: #142D4E;
+        font-size: 13px;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+/* =========================================
+   LOGOUT BUTTON
+   ========================================= */
+
+.nav-logout-form {
+    margin: 0;
+}
+
+.nav-logout-button {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+    .nav-logout-button:hover {
+        background: #FEE2E2;
+    }
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 1150px) {
+
+    .dr-navbar {
+        flex-wrap: wrap;
+        padding: 15px 0;
+        gap: 15px;
+    }
+
+    .dr-nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .dr-nav-links {
+        gap: 12px;
+    }
+
+        .dr-nav-links a {
+            font-size: 12px;
+        }
+
+    .nav-account-actions {
+        gap: 8px;
+    }
+
+        .nav-account-actions > .dr-button {
+            padding: 10px 13px;
+            font-size: 12px;
+        }
+
+    .nav-login-link {
+        font-size: 12px;
+    }
+
+    .nav-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .nav-user-details {
+        display: none;
+    }
+
+    .nav-logout-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dr-nav-links .emergency-nav-link,
+    .nav-logout-button {
+        transition: none;
+    }
+}

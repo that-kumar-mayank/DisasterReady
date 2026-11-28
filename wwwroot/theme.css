@@ -1,0 +1,767 @@
+﻿
+/* =========================================
+   DISASTERREADY - THEME VARIABLES
+   ========================================= */
+
+:root {
+    --dr-theme-background: #F2F6FC;
+    --dr-theme-surface: #FFFFFF;
+    --dr-theme-secondary: #EFF6FF;
+    --dr-theme-border: #DBEAFE;
+    --dr-theme-heading: #142D4E;
+    --dr-theme-text: #475569;
+    --dr-theme-muted: #64748B;
+    --dr-theme-accent: #2563EB;
+    --dr-theme-track: #DBEAFE;
+}
+
+html[data-theme="dark"] {
+    --dr-theme-background: #080F1E;
+    --dr-theme-surface: #111E32;
+    --dr-theme-secondary: #16263D;
+    --dr-theme-border: #243754;
+    --dr-theme-heading: #F1F5F9;
+    --dr-theme-text: #CBD5E1;
+    --dr-theme-muted: #A5B6CE;
+    --dr-theme-accent: #60A5FA;
+    --dr-theme-track: #243754;
+}
+
+/* =========================================
+   THEME TOGGLE BUTTON
+   ========================================= */
+
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    flex-shrink: 0;
+    background: var(--dr-theme-secondary);
+    border: 1px solid var(--dr-theme-border);
+    color: var(--dr-theme-accent);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+    .theme-toggle:hover {
+        border-color: #60A5FA;
+        transform: translateY(-2px);
+    }
+
+    .theme-toggle:focus-visible {
+        outline: 3px solid #60A5FA;
+        outline-offset: 3px;
+    }
+
+    .theme-toggle svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .theme-toggle .theme-sun {
+        display: none;
+    }
+
+    .theme-toggle .theme-moon {
+        display: block;
+    }
+
+html[data-theme="dark"] .theme-toggle .theme-sun {
+    display: block;
+}
+
+html[data-theme="dark"] .theme-toggle .theme-moon {
+    display: none;
+}
+
+/* =========================================
+   DARK MODE - SCREEN STYLES
+   ========================================= */
+
+@media screen {
+
+    html[data-theme="dark"] {
+        color-scheme: dark;
+        --bs-body-bg: #080F1E;
+        --bs-body-color: #CBD5E1;
+        --bs-border-color: #243754;
+        --bs-secondary-color: #A5B6CE;
+        --bs-heading-color: #F1F5F9;
+        --bs-link-color: #60A5FA;
+    }
+
+        /* =====================================
+       GLOBAL BACKGROUND
+       ===================================== */
+
+        html[data-theme="dark"],
+        html[data-theme="dark"] body {
+            background-color: var(--dr-theme-background);
+            color: var(--dr-theme-text);
+        }
+
+            html[data-theme="dark"] .website-main {
+                background: var(--dr-theme-background) !important;
+            }
+
+            /* =====================================
+       GLOBAL TEXT
+       ===================================== */
+
+            html[data-theme="dark"] h1,
+            html[data-theme="dark"] h2,
+            html[data-theme="dark"] h3,
+            html[data-theme="dark"] h4,
+            html[data-theme="dark"] h5,
+            html[data-theme="dark"] h6 {
+                color: var(--dr-theme-heading);
+            }
+
+            html[data-theme="dark"] p {
+                color: var(--dr-theme-text);
+            }
+
+            html[data-theme="dark"] :is( .section-description, .quiz-description, .auth-description, .stat-item span, .planner-privacy, .dash-note, .kit-note, .result-note, .sim-disclaimer, .directory-note, .directory-result-count, .quiz-resource-note, .sim-resource-note ) {
+                color: var(--dr-theme-muted) !important;
+            }
+
+            html[data-theme="dark"] :is( .section-label, .learn-more, .resource-link, .resource-organisation, .dash-blue, .contact-number ) {
+                color: var(--dr-theme-accent) !important;
+            }
+
+            /* =====================================
+       NAVIGATION BAR
+       ===================================== */
+
+            html[data-theme="dark"] .dr-header {
+                background: #0D182A !important;
+                border-bottom-color: #243754 !important;
+                box-shadow: 0 5px 20px #00000020;
+            }
+
+            html[data-theme="dark"] .dr-brand {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] .brand-blue {
+                color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] .dr-nav-links a {
+                color: #A5B6CE !important;
+            }
+
+                html[data-theme="dark"] .dr-nav-links a:hover {
+                    color: #93C5FD !important;
+                }
+
+            html[data-theme="dark"]
+            .dr-nav-links .emergency-nav-link {
+                color: #FCA5A5 !important;
+            }
+
+            html[data-theme="dark"] .nav-login-link {
+                color: #93C5FD !important;
+            }
+
+            html[data-theme="dark"] .nav-avatar {
+                background: #1E3A5F !important;
+                color: #93C5FD !important;
+            }
+
+            html[data-theme="dark"] .nav-user-details span {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] .nav-user-details strong {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] .nav-logout-button {
+                background: #351C29 !important;
+                border-color: #713342 !important;
+                color: #FCA5A5 !important;
+            }
+
+                html[data-theme="dark"] .nav-logout-button:hover {
+                    background: #4C2430 !important;
+                }
+
+            /* =====================================
+       HERO SECTIONS
+       ===================================== */
+
+            html[data-theme="dark"] :is( .dr-hero, .detail-hero, .auth-brand-panel, .sim-situation ) {
+                background: linear-gradient( 135deg, #0B1426, #143765 ) !important;
+            }
+
+            html[data-theme="dark"] :is( .hero-content h1, .detail-hero-content h1, .auth-brand-panel h1, .sim-situation h2 ) {
+                color: #FFFFFF !important;
+            }
+
+            html[data-theme="dark"] :is( .hero-content h1 span, .auth-brand-panel h1 span ) {
+                color: #93C5FD !important;
+            }
+
+            html[data-theme="dark"] :is( .hero-content p, .detail-hero-content p, .auth-brand-panel p, .sim-situation p, .back-link ) {
+                color: #CBDDF4 !important;
+            }
+
+            /* =====================================
+       SECTION BACKGROUNDS
+       ===================================== */
+
+            html[data-theme="dark"] :is( .dr-section, .stats-grid, .quiz-section, .sim-section, .planner-section, .kit-section, .contacts-section, .dashboard-section, .auth-section ) {
+                background-color: var(--dr-theme-background);
+            }
+
+            html[data-theme="dark"] :is( .preparedness-section, .kit-checklist-section, .directory-section, .resources-section ) {
+                background: #0D182A !important;
+            }
+
+            html[data-theme="dark"] .stats-grid {
+                border-color: var(--dr-theme-border) !important;
+            }
+
+            html[data-theme="dark"] .stat-item strong {
+                color: #60A5FA !important;
+            }
+
+            /* =====================================
+       CARD BACKGROUNDS
+
+       Includes existing and future cards
+       using the project's naming convention.
+       ===================================== */
+
+            html[data-theme="dark"] :is( [class$="-card"], [class*="-card "], .sim-sidebar, .sim-overview, .planner-preview, .auth-workspace, .auth-form-panel, .directory-controls, .directory-empty, .resource-disclaimer ) {
+                background: var(--dr-theme-surface) !important;
+                border-color: var(--dr-theme-border) !important;
+                color: var(--dr-theme-text);
+                box-shadow: 0 8px 28px #00000018;
+            }
+
+            html[data-theme="dark"] :is( [class$="-card"], [class*="-card "], .sim-sidebar, .planner-preview, .auth-form-panel ) :is(h2, h3, h4, h5) {
+                color: var(--dr-theme-heading) !important;
+            }
+
+            html[data-theme="dark"] :is( [class$="-card"], [class*="-card "], .planner-preview, .auth-form-panel ) p {
+                color: var(--dr-theme-muted);
+            }
+
+            html[data-theme="dark"] .clickable-card:hover {
+                border-color: #60A5FA !important;
+                box-shadow: 0 12px 35px #00000030;
+            }
+
+            /* =====================================
+       ICON CONTAINERS AND LABELS
+       ===================================== */
+
+            html[data-theme="dark"] :is( .disaster-icon, .planner-icon, .contact-icon, .kit-summary-icon, .sim-sidebar-icon, .sim-result-icon, .quiz-trophy, .call-guide-number, .contact-category, .quiz-category, .sim-stage-badge, .sim-training-label, .sim-card-meta span ) {
+                background: #1A304D !important;
+                color: #93C5FD !important;
+                border-color: #29496D !important;
+            }
+
+            /* =====================================
+       BUTTONS AND LINKS
+       ===================================== */
+
+            html[data-theme="dark"] .dr-primary {
+                background: #2563EB !important;
+                border-color: #2563EB !important;
+                color: #FFFFFF !important;
+            }
+
+                html[data-theme="dark"] .dr-primary:hover {
+                    background: #1D4ED8 !important;
+                }
+
+            html[data-theme="dark"] :is( .dr-outline, .quiz-secondary-button, .sim-secondary-button, .directory-reset, .contact-call, .dash-tool, .planner-add-button ) {
+                background: #16263D !important;
+                border-color: #36567C !important;
+                color: #93C5FD !important;
+            }
+
+                html[data-theme="dark"] :is( .dr-outline, .quiz-secondary-button, .sim-secondary-button, .directory-reset, .contact-call, .dash-tool, .planner-add-button ):hover {
+                    background: #203957 !important;
+                }
+
+            html[data-theme="dark"] button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            html[data-theme="dark"] :is( .auth-switch a, .resource-link, .resource-disclaimer a, .directory-note a, .quiz-resource-note a, .sim-resource-note a ) {
+                color: #93C5FD !important;
+            }
+
+            /* =====================================
+       INPUTS AND SELECT FIELDS
+       ===================================== */
+
+            html[data-theme="dark"] input:not( [type="checkbox"], [type="radio"], [type="hidden"] ),
+            html[data-theme="dark"] select,
+            html[data-theme="dark"] textarea {
+                background: #0D182A !important;
+                border-color: #304663 !important;
+                color: #F1F5F9 !important;
+            }
+
+                html[data-theme="dark"] input::placeholder,
+                html[data-theme="dark"] textarea::placeholder {
+                    color: #91A4BE !important;
+                }
+
+                html[data-theme="dark"] input:focus,
+                html[data-theme="dark"] select:focus,
+                html[data-theme="dark"] textarea:focus {
+                    border-color: #60A5FA !important;
+                    box-shadow: 0 0 0 3px #60A5FA20 !important;
+                }
+
+            html[data-theme="dark"] input[type="checkbox"],
+            html[data-theme="dark"] input[type="radio"] {
+                accent-color: #3B82F6;
+            }
+
+            html[data-theme="dark"] label,
+            html[data-theme="dark"] :is( .planner-field > span, .auth-field > span, .remember-me, .directory-controls label, .kit-field label, .quiz-field label ) {
+                color: #CBD5E1 !important;
+            }
+
+            /* =====================================
+       PREPAREDNESS CHECKLIST
+       ===================================== */
+
+            html[data-theme="dark"] .readiness-heading strong {
+                color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] .preparation-task {
+                border-color: #243754 !important;
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"] .progress-track {
+                background: #243754 !important;
+            }
+
+            html[data-theme="dark"] .progress-fill {
+                background: linear-gradient( 90deg, #2563EB, #60A5FA ) !important;
+            }
+
+            /* =====================================
+       KNOWLEDGE QUIZ
+       ===================================== */
+
+            html[data-theme="dark"] :is( .quiz-option, .sim-option ) {
+                background: #16263D !important;
+                border-color: #304663 !important;
+                color: #CBD5E1 !important;
+            }
+
+                html[data-theme="dark"] :is( .quiz-option, .sim-option ):hover:not(:disabled) {
+                    background: #203957 !important;
+                    border-color: #60A5FA !important;
+                }
+
+            html[data-theme="dark"] :is( .option-letter, .sim-option-letter ) {
+                background: #203957 !important;
+                color: #93C5FD !important;
+            }
+
+            html[data-theme="dark"] :is( .quiz-live-score, .quiz-info-grid > div, .result-stat, .sim-result-stats > div ) {
+                background: #16263D !important;
+                border-color: #243754 !important;
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"] :is( .quiz-counter, .result-stat span, .quiz-info-grid span, .sim-progress-text, .sim-result-stats span ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] :is( .score-ring-inner, .sim-score-inner ) {
+                background: #111E32 !important;
+            }
+
+            html[data-theme="dark"] :is( .score-ring, .sim-score-ring ) {
+                background: conic-gradient( #3B82F6 var(--score, 0%), #243754 0 ) !important;
+            }
+
+            html[data-theme="dark"] :is( .score-ring-inner strong, .sim-score-inner strong, .quiz-info-grid strong, .result-stat > strong, .sim-overview strong, .sim-result-stats strong ) {
+                color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] :is( .score-ring-inner span, .sim-score-inner span, .sim-overview span ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] :is( .review-item, .sim-review-item, .category-performance ) {
+                background: #16263D;
+                border-color: #243754 !important;
+            }
+
+            /* =====================================
+       SCENARIO SIMULATOR
+       ===================================== */
+
+            html[data-theme="dark"] :is( .sim-score-box, .sim-step, .sim-step-active ) {
+                background: #16263D !important;
+                border-color: #304663 !important;
+            }
+
+            html[data-theme="dark"] .sim-step-active {
+                border-color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] :is( .sim-step strong, .sim-score-box strong, .sim-review-heading h3 ) {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] :is( .sim-step small, .sim-score-box span, .sim-review-explanation ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] .sim-step-number {
+                background: #243754;
+                color: #93C5FD;
+            }
+
+            html[data-theme="dark"] .sim-step-active .sim-step-number {
+                background: #2563EB;
+                color: #FFFFFF;
+            }
+
+            /* =====================================
+       EMERGENCY KIT
+       ===================================== */
+
+            html[data-theme="dark"] :is( .kit-configuration, .kit-category-heading, .kit-check-item, .kit-status ) {
+                border-color: #243754 !important;
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"] :is( .kit-summary-card strong, .kit-category-heading > span ) {
+                color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] :is( .kit-check-item p, .kit-summary-card p, .kit-summary-card > span ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] .kit-check-item strong {
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"]
+            .kit-check-item:has(input:checked) strong {
+                color: #6EE7B7 !important;
+            }
+
+            /* =====================================
+       FAMILY EMERGENCY PLANNER
+       ===================================== */
+
+            html[data-theme="dark"] :is( .planner-entry, .preview-person, .preview-empty ) {
+                background: #16263D !important;
+                border-color: #243754 !important;
+            }
+
+            html[data-theme="dark"] :is( .planner-card-heading, .preview-brand, .preview-section ) {
+                border-color: #243754 !important;
+            }
+
+            html[data-theme="dark"] :is( .preview-brand strong, .preview-person > strong, .preview-info strong, .preview-paragraph strong ) {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] :is( .preview-brand strong span, .preview-section h3, .entry-heading strong ) {
+                color: #93C5FD !important;
+            }
+
+            html[data-theme="dark"] :is( .preview-info span, .preview-person p, .preview-paragraph p, .preview-subtitle, .preview-footer, .preview-empty ) {
+                color: #A5B6CE !important;
+            }
+
+            /* =====================================
+       EMERGENCY CONTACTS
+       ===================================== */
+
+            html[data-theme="dark"] .contact-bottom {
+                border-color: #243754 !important;
+            }
+
+            html[data-theme="dark"] .contact-number-label {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] :is( .emergency-banner, .emergency-call-box, .emergency-country, .preview-emergency ) {
+                background: #351C29 !important;
+                border-color: #713342 !important;
+            }
+
+            html[data-theme="dark"] :is( .emergency-banner h2, .emergency-banner-content p, .emergency-label, .emergency-country, .emergency-call-box > span, .emergency-call-box small, .preview-emergency span ) {
+                color: #FECACA !important;
+            }
+
+            html[data-theme="dark"] :is( .emergency-call-box > strong, .preview-emergency strong ) {
+                color: #FCA5A5 !important;
+            }
+
+            /* =====================================
+       LOGIN AND REGISTRATION
+       ===================================== */
+
+            html[data-theme="dark"] .password-requirements {
+                background: #16263D !important;
+                border-color: #304663 !important;
+            }
+
+                html[data-theme="dark"] .password-requirements strong {
+                    color: #F1F5F9 !important;
+                }
+
+            html[data-theme="dark"] :is( .password-requirements li, .auth-switch p, .auth-privacy p ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] :is( .auth-divider::before, .auth-divider::after ) {
+                background: #243754;
+            }
+
+            html[data-theme="dark"] .auth-privacy {
+                border-color: #243754 !important;
+            }
+
+            /* =====================================
+       PERSONAL DASHBOARD
+       ===================================== */
+
+            html[data-theme="dark"] .dash-stat > strong,
+            html[data-theme="dark"] .dash-sim-score strong {
+                color: #60A5FA !important;
+            }
+
+            html[data-theme="dark"] :is( .dash-stat > span, .dash-category-label span, .dash-sim-score span ) {
+                color: #A5B6CE !important;
+            }
+
+            html[data-theme="dark"] .dash-category-label strong {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] :is( .dash-sim-score, .dash-empty ) {
+                background: #16263D !important;
+                border-color: #304663 !important;
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"] .dash-table th {
+                background: #16263D !important;
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] .dash-table td {
+                color: #CBD5E1 !important;
+                border-color: #243754 !important;
+            }
+
+            html[data-theme="dark"] .dash-table tbody tr:hover {
+                background: #16263D !important;
+            }
+
+            /* Bootstrap table support. */
+
+            html[data-theme="dark"] .table {
+                --bs-table-color: #CBD5E1;
+                --bs-table-bg: #111E32;
+                --bs-table-border-color: #243754;
+                --bs-table-hover-color: #F1F5F9;
+                --bs-table-hover-bg: #16263D;
+            }
+
+            /* =====================================
+       SUCCESS MESSAGES AND CORRECT ANSWERS
+       ===================================== */
+
+            html[data-theme="dark"] :is( .completion-message, .correct-feedback, .option-correct, .sim-success, .sim-option-correct, .sim-step-done, .auth-success, .sim-review-correct ) {
+                background: #102D28 !important;
+                border-color: #256A51 !important;
+                color: #6EE7B7 !important;
+            }
+
+            html[data-theme="dark"] :is( .correct-feedback, .sim-success, .auth-success, .completion-message ) :is(h3, p, strong, span, small) {
+                color: #6EE7B7 !important;
+            }
+
+            html[data-theme="dark"] :is( .option-correct .option-letter, .sim-option-correct .sim-option-letter ) {
+                background: #174B3B !important;
+                color: #6EE7B7 !important;
+            }
+
+            html[data-theme="dark"] .sim-step-done .sim-step-number {
+                background: #047857;
+                color: #FFFFFF;
+            }
+
+            html[data-theme="dark"] :is( .review-correct, .sim-green, .correct-stat strong ) {
+                color: #6EE7B7 !important;
+            }
+
+            /* =====================================
+       ERROR MESSAGES AND INCORRECT ANSWERS
+       ===================================== */
+
+            html[data-theme="dark"] :is( .incorrect-feedback, .option-incorrect, .sim-danger, .sim-option-incorrect, .auth-error, .sim-review-incorrect, .remove-button, .planner-reset-button ) {
+                background: #351C29 !important;
+                border-color: #713342 !important;
+                color: #FCA5A5 !important;
+            }
+
+            html[data-theme="dark"] :is( .incorrect-feedback, .sim-danger, .auth-error ) :is(h3, p, strong, span, small) {
+                color: #FCA5A5 !important;
+            }
+
+            html[data-theme="dark"] :is( .option-incorrect .option-letter, .sim-option-incorrect .sim-option-letter ) {
+                background: #512835 !important;
+                color: #FCA5A5 !important;
+            }
+
+            html[data-theme="dark"] :is( .review-wrong, .sim-red, .incorrect-stat strong ) {
+                color: #FCA5A5 !important;
+            }
+
+            /* =====================================
+       WARNING AND SAFETY INFORMATION
+       ===================================== */
+
+            html[data-theme="dark"] :is( .kit-safety-note, .preview-safety ) {
+                background: #302819 !important;
+                border-color: #755D2A !important;
+                color: #FCD34D !important;
+            }
+
+                html[data-theme="dark"] :is( .kit-safety-note, .preview-safety ) :is(h3, p, a, strong) {
+                    color: #FCD34D !important;
+                }
+
+            /* =====================================
+       PREVIOUS INLINE LIGHT COLOURS
+
+       Supports existing database status boxes
+       without replacing their Razor files.
+       ===================================== */
+
+            html[data-theme="dark"] :is( [style*="background:#EFF6FF" i], [style*="background: #EFF6FF" i] ) {
+                background: #16263D !important;
+                border-color: #304663 !important;
+            }
+
+            html[data-theme="dark"] :is( [style*="color:#142D4E" i], [style*="color: #142D4E" i] ) {
+                color: #F1F5F9 !important;
+            }
+
+            html[data-theme="dark"] :is( [style*="color:#475569" i], [style*="color: #475569" i] ) {
+                color: #CBD5E1 !important;
+            }
+
+            /* =====================================
+       FOOTER
+       ===================================== */
+
+            html[data-theme="dark"] :is( .website-footer, .dr-footer, footer ) {
+                background: #050B16 !important;
+                border-color: #243754 !important;
+                color: #CBD5E1 !important;
+            }
+
+            html[data-theme="dark"] footer p,
+            html[data-theme="dark"] footer a {
+                color: #A5B6CE;
+            }
+
+    /* =====================================
+       SCROLLBAR
+       ===================================== */
+
+    html[data-theme="dark"] {
+        scrollbar-color: #304663 #080F1E;
+    }
+
+        html[data-theme="dark"] ::selection {
+            background: #2563EB;
+            color: #FFFFFF;
+        }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .theme-toggle {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+        .theme-toggle svg {
+            width: 17px;
+            height: 17px;
+        }
+}
+
+@media (max-width: 420px) {
+
+    .nav-account-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .theme-toggle {
+        transition: none;
+    }
+
+        .theme-toggle:hover {
+            transform: none;
+        }
+}
+
+/* =========================================
+   PRINT MODE
+
+   Keep printed family plans light.
+   ========================================= */
+
+@media print {
+
+    html,
+    body {
+        color-scheme: light !important;
+        background: white !important;
+        color: black !important;
+    }
+
+    .theme-toggle {
+        display: none !important;
+    }
+
+    .family-plan-page .planner-preview {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+    }
+}

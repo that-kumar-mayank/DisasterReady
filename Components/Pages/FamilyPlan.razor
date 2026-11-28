@@ -1,0 +1,1121 @@
+﻿@page "/family-plan"
+@rendermode InteractiveServer
+
+@using DisasterReady.Models
+@using DisasterReady.Data
+@using Microsoft.JSInterop
+
+@inherits PreparednessPage<FamilyPlanState>
+
+@inject IJSRuntime JS
+
+<PageTitle>Family Emergency Planner | DisasterReady</PageTitle>
+
+<div class="family-plan-page">
+
+    <!-- PAGE HEADER -->
+
+    <section class="detail-hero planner-no-print">
+
+        <div class="dr-container">
+
+            <a href="/#practice" class="back-link">
+                ← Back to Home
+            </a>
+
+            <div class="detail-hero-content">
+
+                <div class="detail-icon">👨‍👩‍👧‍👦</div>
+
+                <div>
+
+                    <span class="detail-label">
+                        EMERGENCY PREPAREDNESS
+                    </span>
+
+                    <h1>Family Emergency Planner</h1>
+
+                    <p>
+
+                        Create a personalised emergency plan
+                        to help your household communicate,
+                        evacuate and reunite during disasters.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="planner-section">
+
+        <div class="dr-container">
+
+            <div class="planner-intro planner-no-print">
+
+                <span class="section-label">
+                    PREPARE TOGETHER. STAY CONNECTED.
+                </span>
+
+                <h2>Build your family's emergency plan.</h2>
+
+                <p class="section-description">
+
+                    Create, save and print your personalised
+                    household emergency plan.
+
+                </p>
+
+            </div>
+
+            <!-- SAVE STATUS -->
+
+            <div class="planner-card planner-no-print">
+
+                <h3 style="color:#142D4E;">
+
+                    @(SignedIn
+                        ? "Your Saved Emergency Plan"
+                        : "Guest Mode")
+
+                </h3>
+
+                <p role="status"
+                   style="color:#475569;">
+
+                    @Message
+
+                </p>
+
+                @if (SignedIn)
+                {
+                    <p class="planner-privacy"
+                       style="text-align:left;">
+
+                        Your saved plan is associated with
+                        your account and protected before
+                        being stored in the database.
+
+                        Avoid entering unnecessary sensitive
+                        information.
+
+                    </p>
+                }
+                else
+                {
+                    <a href="/account/login"
+                       data-enhance-nav="false"
+                       class="dr-button dr-primary">
+
+                        Sign In to Save →
+
+                    </a>
+                }
+
+            </div>
+
+            <div class="planner-workspace">
+
+                <!-- LEFT SIDE: PLAN EDITOR -->
+
+                <div class="planner-editor planner-no-print">
+
+                    <fieldset disabled="@(!Ready || Busy)"
+                              style="border:0;padding:0;min-width:0;">
+
+                        <!-- HOUSEHOLD INFORMATION -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">🏠</div>
+
+                                <div>
+                                    <h3>Household Information</h3>
+
+                                    <p>
+                                        Basic details about your household.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="planner-fields">
+
+                                <label class="planner-field">
+
+                                    <span>Household Name</span>
+
+                                    <input type="text"
+                                           placeholder="e.g. Sharma Family"
+                                           maxlength="100"
+                                           @bind="State.HouseholdName"
+                                           @bind:event="oninput" />
+
+                                </label>
+
+                                <label class="planner-field">
+
+                                    <span>City or Locality</span>
+
+                                    <input type="text"
+                                           placeholder="Enter your locality"
+                                           maxlength="150"
+                                           @bind="State.Locality"
+                                           @bind:event="oninput" />
+
+                                </label>
+
+                            </div>
+
+                        </article>
+
+                        <!-- FAMILY MEMBERS -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">👥</div>
+
+                                <div>
+
+                                    <h3>Family Members</h3>
+
+                                    <p>
+
+                                        List the people included
+                                        in your emergency plan.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            @foreach (var member in State.Members)
+                            {
+                                <div class="planner-entry"
+                                     @key="member">
+
+                                    <div class="entry-heading">
+
+                                        <strong>
+
+                                            Member @(State.Members.IndexOf(member) + 1)
+
+                                        </strong>
+
+                                        <button type="button"
+                                                class="remove-button"
+                                                @onclick="() => RemoveMember(member)">
+
+                                            Remove
+
+                                        </button>
+
+                                    </div>
+
+                                    <div class="planner-fields">
+
+                                        <label class="planner-field">
+
+                                            <span>Name</span>
+
+                                            <input type="text"
+                                                   placeholder="Member's name"
+                                                   maxlength="100"
+                                                   @bind="member.Name"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                        <label class="planner-field">
+
+                                            <span>Relationship</span>
+
+                                            <input type="text"
+                                                   placeholder="e.g. Father, Sister"
+                                                   maxlength="60"
+                                                   @bind="member.Relationship"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                        <label class="planner-field">
+
+                                            <span>Phone Number (optional)</span>
+
+                                            <input type="tel"
+                                                   placeholder="Contact number"
+                                                   maxlength="30"
+                                                   @bind="member.Phone"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                        <label class="planner-field">
+
+                                            <span>Assistance Needed (optional)</span>
+
+                                            <input type="text"
+                                                   placeholder="e.g. Mobility assistance"
+                                                   maxlength="200"
+                                                   @bind="member.Needs"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                            <button type="button"
+                                    class="planner-add-button"
+                                    disabled="@(State.Members.Count >= 20)"
+                                    @onclick="AddMember">
+
+                                + Add Family Member
+
+                            </button>
+
+                        </article>
+
+                        <!-- EMERGENCY CONTACTS -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">📞</div>
+
+                                <div>
+
+                                    <h3>Emergency Contacts</h3>
+
+                                    <p>
+
+                                        Add trusted contacts your
+                                        household can reach.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            @foreach (var contact in State.Contacts)
+                            {
+                                <div class="planner-entry"
+                                     @key="contact">
+
+                                    <div class="entry-heading">
+
+                                        <strong>
+
+                                            Contact @(State.Contacts.IndexOf(contact) + 1)
+
+                                        </strong>
+
+                                        <button type="button"
+                                                class="remove-button"
+                                                @onclick="() => RemoveContact(contact)">
+
+                                            Remove
+
+                                        </button>
+
+                                    </div>
+
+                                    <div class="planner-fields">
+
+                                        <label class="planner-field">
+
+                                            <span>Contact Name</span>
+
+                                            <input type="text"
+                                                   placeholder="Contact's name"
+                                                   maxlength="100"
+                                                   @bind="contact.Name"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                        <label class="planner-field">
+
+                                            <span>Relationship</span>
+
+                                            <input type="text"
+                                                   placeholder="e.g. Relative, Neighbour"
+                                                   maxlength="60"
+                                                   @bind="contact.Relationship"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                        <label class="planner-field full-width">
+
+                                            <span>Phone Number</span>
+
+                                            <input type="tel"
+                                                   placeholder="Contact number"
+                                                   maxlength="30"
+                                                   @bind="contact.Phone"
+                                                   @bind:event="oninput" />
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                            <button type="button"
+                                    class="planner-add-button"
+                                    disabled="@(State.Contacts.Count >= 20)"
+                                    @onclick="AddContact">
+
+                                + Add Emergency Contact
+
+                            </button>
+
+                        </article>
+
+                        <!-- MEETING POINTS -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">📍</div>
+
+                                <div>
+
+                                    <h3>Emergency Meeting Points</h3>
+
+                                    <p>
+
+                                        Decide where household members
+                                        should reunite if separated.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="planner-fields">
+
+                                <label class="planner-field full-width">
+
+                                    <span>Primary Meeting Point</span>
+
+                                    <input type="text"
+                                           maxlength="200"
+                                           placeholder="Enter a suitable meeting location"
+                                           @bind="State.PrimaryMeetingPoint"
+                                           @bind:event="oninput" />
+
+                                </label>
+
+                                <label class="planner-field full-width">
+
+                                    <span>Alternative Meeting Point</span>
+
+                                    <input type="text"
+                                           maxlength="200"
+                                           placeholder="Enter a backup meeting location"
+                                           @bind="State.AlternativeMeetingPoint"
+                                           @bind:event="oninput" />
+
+                                </label>
+
+                            </div>
+
+                        </article>
+
+                        <!-- EVACUATION ARRANGEMENTS -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">🗺️</div>
+
+                                <div>
+
+                                    <h3>Evacuation Arrangements</h3>
+
+                                    <p>
+
+                                        Record your household's
+                                        evacuation arrangements.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <label class="planner-field">
+
+                                <span>Primary Evacuation Route</span>
+
+                                <textarea rows="3"
+                                          maxlength="1000"
+                                          placeholder="Describe the planned route..."
+                                          @bind="State.PrimaryRoute"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                            <label class="planner-field">
+
+                                <span>Alternative Evacuation Route</span>
+
+                                <textarea rows="3"
+                                          maxlength="1000"
+                                          placeholder="Describe a backup route..."
+                                          @bind="State.AlternativeRoute"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                            <label class="planner-field">
+
+                                <span>Transportation Arrangements</span>
+
+                                <textarea rows="3"
+                                          maxlength="1000"
+                                          placeholder="Describe transport and assistance..."
+                                          @bind="State.Transportation"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                        </article>
+
+                        <!-- SPECIAL REQUIREMENTS -->
+
+                        <article class="planner-card">
+
+                            <div class="planner-card-heading">
+
+                                <div class="planner-icon">🩹</div>
+
+                                <div>
+
+                                    <h3>Special Requirements</h3>
+
+                                    <p>
+
+                                        Prepare for individual
+                                        household needs.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <label class="planner-field">
+
+                                <span>Medical and Accessibility Needs</span>
+
+                                <textarea rows="4"
+                                          maxlength="1000"
+                                          placeholder="Describe essential assistance or supplies..."
+                                          @bind="State.SpecialRequirements"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                            <label class="planner-field">
+
+                                <span>Pet Emergency Arrangements</span>
+
+                                <textarea rows="3"
+                                          maxlength="1000"
+                                          placeholder="Describe arrangements for pets..."
+                                          @bind="State.PetPlan"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                            <label class="planner-field">
+
+                                <span>Additional Instructions</span>
+
+                                <textarea rows="4"
+                                          maxlength="1000"
+                                          placeholder="Enter additional instructions..."
+                                          @bind="State.AdditionalNotes"
+                                          @bind:event="oninput"></textarea>
+
+                            </label>
+
+                        </article>
+
+                    </fieldset>
+
+                    <!-- SAVE AND DELETE BUTTONS -->
+
+                    <article class="planner-card">
+
+                        <h3>Manage your emergency plan</h3>
+
+                        <p>
+
+                            Enter a household name and save
+                            your plan to keep a permanent copy.
+
+                        </p>
+
+                        @if (SignedIn)
+                        {
+                            <button type="button"
+                                    class="dr-button dr-primary print-button"
+                                    disabled="@(!Ready || Busy ||
+                                        string.IsNullOrWhiteSpace(State.HouseholdName))"
+                                    @onclick="SavePlan">
+
+                                @(Busy
+                                    ? "Saving..."
+                                    : "💾 Save Emergency Plan")
+
+                            </button>
+                        }
+                        else
+                        {
+                            <a href="/account/login"
+                               data-enhance-nav="false"
+                               class="dr-button dr-primary">
+
+                                Sign In to Save →
+
+                            </a>
+                        }
+
+                        <button type="button"
+                                class="planner-reset-button"
+                                style="margin-top:15px;"
+                                disabled="@(!Ready || Busy)"
+                                @onclick="ResetPlan">
+
+                            Clear All Information
+
+                        </button>
+
+                        <p role="status"
+                           style="margin-top:15px;color:#475569;">
+
+                            @Message
+
+                        </p>
+
+                        @if (SignedIn)
+                        {
+                            <a href="/dashboard"
+                               data-enhance-nav="false"
+                               class="learn-more">
+
+                                View My Dashboard →
+
+                            </a>
+                        }
+
+                        <p class="planner-privacy">
+
+                            Save again whenever you change your plan.
+                            Clearing information also deletes your
+                            stored copy after confirmation.
+
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <!-- RIGHT SIDE: LIVE PREVIEW -->
+
+                <div class="planner-preview-column">
+
+                    <div class="planner-preview">
+
+                        <div class="preview-brand">
+
+                            <div class="preview-logo">✓</div>
+
+                            <strong>
+                                Disaster<span>Ready.</span>
+                            </strong>
+
+                        </div>
+
+                        <span class="section-label">
+                            HOUSEHOLD PREPAREDNESS
+                        </span>
+
+                        <h2>Family Emergency Plan</h2>
+
+                        <p class="preview-subtitle">
+
+                            @Display(State.HouseholdName)
+
+                        </p>
+
+                        <!-- HOUSEHOLD INFORMATION -->
+
+                        <section class="preview-section">
+
+                            <h3>01. Household Information</h3>
+
+                            <div class="preview-info">
+
+                                <span>Household</span>
+
+                                <strong>
+                                    @Display(State.HouseholdName)
+                                </strong>
+
+                            </div>
+
+                            <div class="preview-info">
+
+                                <span>Locality</span>
+
+                                <strong>
+                                    @Display(State.Locality)
+                                </strong>
+
+                            </div>
+
+                            <div class="preview-info">
+
+                                <span>Family members listed</span>
+
+                                <strong>
+                                    @EnteredMembers.Count()
+                                </strong>
+
+                            </div>
+
+                        </section>
+
+                        <!-- FAMILY MEMBERS -->
+
+                        <section class="preview-section">
+
+                            <h3>02. Family Members</h3>
+
+                            @if (!EnteredMembers.Any())
+                            {
+                                <p class="preview-empty">
+
+                                    No family members added yet.
+
+                                </p>
+                            }
+                            else
+                            {
+                                @foreach (var member in EnteredMembers)
+                                {
+                                    <div class="preview-person">
+
+                                        <strong>
+                                            @Display(member.Name)
+                                        </strong>
+
+                                        <p>
+
+                                            Relationship:
+                                            @Display(member.Relationship)
+
+                                        </p>
+
+                                        <p>
+
+                                            Phone:
+                                            @Display(member.Phone)
+
+                                        </p>
+
+                                        <p>
+
+                                            Assistance:
+                                            @Display(member.Needs)
+
+                                        </p>
+
+                                    </div>
+                                }
+                            }
+
+                        </section>
+
+                        <!-- EMERGENCY CONTACTS -->
+
+                        <section class="preview-section">
+
+                            <h3>03. Emergency Contacts</h3>
+
+                            <div class="preview-emergency">
+
+                                <span>India Emergency Helpline</span>
+
+                                <strong>112</strong>
+
+                            </div>
+
+                            @foreach (var contact in EnteredContacts)
+                            {
+                                <div class="preview-person">
+
+                                    <strong>
+                                        @Display(contact.Name)
+                                    </strong>
+
+                                    <p>
+
+                                        Relationship:
+                                        @Display(contact.Relationship)
+
+                                    </p>
+
+                                    <p>
+
+                                        Phone:
+                                        @Display(contact.Phone)
+
+                                    </p>
+
+                                </div>
+                            }
+
+                        </section>
+
+                        <!-- MEETING POINTS -->
+
+                        <section class="preview-section">
+
+                            <h3>04. Meeting Points</h3>
+
+                            <div class="preview-info">
+
+                                <span>Primary</span>
+
+                                <strong>
+                                    @Display(State.PrimaryMeetingPoint)
+                                </strong>
+
+                            </div>
+
+                            <div class="preview-info">
+
+                                <span>Alternative</span>
+
+                                <strong>
+                                    @Display(State.AlternativeMeetingPoint)
+                                </strong>
+
+                            </div>
+
+                        </section>
+
+                        <!-- EVACUATION PLAN -->
+
+                        <section class="preview-section">
+
+                            <h3>05. Evacuation Plan</h3>
+
+                            <div class="preview-paragraph">
+
+                                <strong>Primary Route</strong>
+
+                                <p>@Display(State.PrimaryRoute)</p>
+
+                            </div>
+
+                            <div class="preview-paragraph">
+
+                                <strong>Alternative Route</strong>
+
+                                <p>@Display(State.AlternativeRoute)</p>
+
+                            </div>
+
+                            <div class="preview-paragraph">
+
+                                <strong>Transportation</strong>
+
+                                <p>@Display(State.Transportation)</p>
+
+                            </div>
+
+                        </section>
+
+                        <!-- SPECIAL REQUIREMENTS -->
+
+                        <section class="preview-section">
+
+                            <h3>06. Special Requirements</h3>
+
+                            <div class="preview-paragraph">
+
+                                <strong>
+                                    Medical and Accessibility
+                                </strong>
+
+                                <p>@Display(State.SpecialRequirements)</p>
+
+                            </div>
+
+                            <div class="preview-paragraph">
+
+                                <strong>Pet Arrangements</strong>
+
+                                <p>@Display(State.PetPlan)</p>
+
+                            </div>
+
+                            <div class="preview-paragraph">
+
+                                <strong>Additional Instructions</strong>
+
+                                <p>@Display(State.AdditionalNotes)</p>
+
+                            </div>
+
+                        </section>
+
+                        <div class="preview-safety">
+
+                            Review this plan regularly with your
+                            household. During an actual emergency,
+                            follow official instructions and use
+                            routes and meeting points that are safe
+                            under current conditions.
+
+                        </div>
+
+                        <p class="preview-footer">
+
+                            Prepared with DisasterReady.
+
+                        </p>
+
+                    </div>
+
+                    <!-- PRINT BUTTON -->
+
+                    <button type="button"
+                            class="dr-button dr-primary print-button planner-no-print"
+                            disabled="@(!Ready || Busy)"
+                            @onclick="PrintPlan">
+
+                        🖨 Print / Save as PDF
+
+                    </button>
+
+                    <p class="planner-privacy planner-no-print">
+
+                        You can also press Ctrl + P and
+                        select Save as PDF.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- PRINT-SPECIFIC STYLES -->
+
+<style media="print">
+
+    body:has(.family-plan-page) {
+        background: white !important;
+    }
+
+        body:has(.family-plan-page) .dr-header,
+        body:has(.family-plan-page) .website-footer,
+        body:has(.family-plan-page) #blazor-error-ui,
+        .family-plan-page .planner-no-print {
+            display: none !important;
+        }
+
+        body:has(.family-plan-page) .website-main {
+            min-height: 0 !important;
+        }
+
+    .family-plan-page .dr-container {
+        width: 100% !important;
+        max-width: none !important;
+    }
+
+    .family-plan-page .planner-section {
+        padding: 0 !important;
+    }
+
+    .family-plan-page .planner-workspace {
+        display: block !important;
+    }
+
+    .family-plan-page .planner-preview {
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-size: 11pt;
+        color: black;
+    }
+
+    .family-plan-page .preview-person,
+    .family-plan-page .preview-info,
+    .family-plan-page .preview-safety {
+        break-inside: avoid;
+    }
+
+    .family-plan-page h2,
+    .family-plan-page h3 {
+        break-after: avoid;
+    }
+</style>
+
+@code {
+
+    // Unique database module name.
+    protected override string Module => "family-plan";
+
+    // =========================================
+    // FAMILY MEMBERS AND EMERGENCY CONTACTS
+    // =========================================
+
+    private IEnumerable<FamilyMemberState> EnteredMembers =>
+        State.Members.Where(member =>
+            !string.IsNullOrWhiteSpace(member.Name) ||
+            !string.IsNullOrWhiteSpace(member.Relationship) ||
+            !string.IsNullOrWhiteSpace(member.Phone) ||
+            !string.IsNullOrWhiteSpace(member.Needs)
+        );
+
+    private IEnumerable<EmergencyContactState> EnteredContacts =>
+        State.Contacts.Where(contact =>
+            !string.IsNullOrWhiteSpace(contact.Name) ||
+            !string.IsNullOrWhiteSpace(contact.Relationship) ||
+            !string.IsNullOrWhiteSpace(contact.Phone)
+        );
+
+    // Add a family member.
+    private void AddMember()
+    {
+        if (Ready &&
+            !Busy &&
+            State.Members.Count < 20)
+        {
+            State.Members.Add(new FamilyMemberState());
+        }
+    }
+
+    // Remove a family member.
+    private void RemoveMember(FamilyMemberState member)
+    {
+        if (Ready && !Busy)
+        {
+            State.Members.Remove(member);
+        }
+    }
+
+    // Add an emergency contact.
+    private void AddContact()
+    {
+        if (Ready &&
+            !Busy &&
+            State.Contacts.Count < 20)
+        {
+            State.Contacts.Add(new EmergencyContactState());
+        }
+    }
+
+    // Remove an emergency contact.
+    private void RemoveContact(EmergencyContactState contact)
+    {
+        if (Ready && !Busy)
+        {
+            State.Contacts.Remove(contact);
+        }
+    }
+
+    // Display empty fields appropriately.
+    private static string Display(string value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? "Not specified"
+            : value.Trim();
+    }
+
+    // =========================================
+    // SAVE EMERGENCY PLAN
+    // =========================================
+
+    private async Task SavePlan()
+    {
+        if (!Ready ||
+            Busy ||
+            string.IsNullOrWhiteSpace(State.HouseholdName))
+        {
+            return;
+        }
+
+        // 1/1 represents a saved plan,
+        // not a complete or verified safety plan.
+        await SaveProgressAsync(1, 1);
+    }
+
+    // =========================================
+    // PRINT EMERGENCY PLAN
+    // =========================================
+
+    private async Task PrintPlan()
+    {
+        await JS.InvokeVoidAsync("print");
+    }
+
+    // =========================================
+    // DELETE EMERGENCY PLAN
+    // =========================================
+
+    private async Task ResetPlan()
+    {
+        if (!Ready || Busy)
+        {
+            return;
+        }
+
+        // Ask for confirmation before deleting.
+        bool confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Clear all information and delete any saved emergency plan?"
+        );
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        if (await DeleteProgressAsync())
+        {
+            State = new FamilyPlanState();
+        }
+    }
+}

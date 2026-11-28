@@ -1,0 +1,699 @@
+﻿@page "/quiz"
+@rendermode InteractiveServer
+
+@using DisasterReady.Data
+@using DisasterReady.Models
+
+<PageTitle>Knowledge Quiz | DisasterReady</PageTitle>
+
+<!-- PAGE HEADER -->
+
+<section class="detail-hero">
+
+    <div class="dr-container">
+
+        <a href="/#practice" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="detail-hero-content">
+
+            <div class="detail-icon">🧠</div>
+
+            <div>
+
+                <span class="detail-label">
+                    INTERACTIVE LEARNING
+                </span>
+
+                <h1>Knowledge Quiz</h1>
+
+                <p>
+                    Test your disaster management knowledge,
+                    discover areas for improvement and build
+                    confidence through interactive learning.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="quiz-section">
+
+    <div class="dr-container quiz-container">
+
+        @if (!QuizStarted)
+        {
+            <!-- QUIZ SETUP -->
+
+            <div class="quiz-setup-card">
+
+                <span class="section-label">
+                    CHOOSE YOUR CHALLENGE
+                </span>
+
+                <h2>Ready to test your knowledge?</h2>
+
+                <p class="quiz-description">
+                    Select a disaster category or challenge
+                    yourself with questions from all categories.
+                </p>
+
+                <div class="quiz-info-grid">
+
+                    <div>
+                        <strong>@QuestionCount</strong>
+                        <span>Questions</span>
+                    </div>
+
+                    <div>
+                        <strong>4</strong>
+                        <span>Options per question</span>
+                    </div>
+
+                    <div>
+                        <strong>100%</strong>
+                        <span>Free to learn</span>
+                    </div>
+
+                </div>
+
+                <div class="quiz-field">
+
+                    <label for="quiz-category">
+                        Select Disaster Category
+                    </label>
+
+                    <select id="quiz-category"
+                            @bind="SelectedCategory">
+
+                        <option value="All Disasters">
+                            All Disasters
+                        </option>
+
+                        @foreach (var category in Categories)
+                        {
+                            <option value="@category">
+                                @category
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="dr-button dr-primary quiz-start-button"
+                        @onclick="StartQuiz">
+
+                    Start Quiz →
+
+                </button>
+
+            </div>
+        }
+        else if (!QuizCompleted)
+        {
+            <!-- ACTIVE QUIZ -->
+
+            <div class="quiz-question-card">
+
+                <div class="quiz-topbar">
+
+                    <span class="quiz-category">
+                        @CurrentQuestion.Category
+                    </span>
+
+                    <span class="quiz-counter">
+                        Question @(CurrentIndex + 1)
+                        of @Questions.Count
+                    </span>
+
+                </div>
+
+                <!-- PROGRESS BAR -->
+
+                <div class="progress-track"
+                     role="progressbar"
+                     aria-label="Quiz progress"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="@QuizProgress">
+
+                    <div class="progress-fill"
+                         style="@($"width: {QuizProgress}%")">
+                    </div>
+
+                </div>
+
+                <div class="quiz-live-score">
+
+                    <span>
+                        Answered: @Answers.Count / @Questions.Count
+                    </span>
+
+                    <strong>
+                        Score: @Score
+                    </strong>
+
+                </div>
+
+                <!-- QUESTION -->
+
+                <h2 class="quiz-question-title">
+                    @CurrentQuestion.Question
+                </h2>
+
+                <!-- ANSWER OPTIONS -->
+
+                <div class="quiz-options">
+
+                    @for (int i = 0;
+                          i < CurrentQuestion.Options.Length;
+                          i++)
+                    {
+                        int optionIndex = i;
+
+                        <button type="button"
+                                class="@GetOptionClass(optionIndex)"
+                                disabled="@AnswerSubmitted"
+                                @onclick="() => SubmitAnswer(optionIndex)">
+
+                            <span class="option-letter">
+                                @((char)('A' + optionIndex))
+                            </span>
+
+                            <span class="option-text">
+                                @CurrentQuestion.Options[optionIndex]
+                            </span>
+
+                            @if (AnswerSubmitted &&
+                                 optionIndex == CurrentQuestion.CorrectIndex)
+                            {
+                                <span class="answer-symbol">✓</span>
+                            }
+                            else if (AnswerSubmitted &&
+                                     optionIndex == SelectedAnswer)
+                            {
+                                <span class="answer-symbol">✕</span>
+                            }
+
+                        </button>
+                    }
+
+                </div>
+
+                <!-- ANSWER FEEDBACK -->
+                @if (AnswerSubmitted)
+                {
+                    <div class="@(IsCorrect
+                                    ? "quiz-feedback correct-feedback"
+                                    : "quiz-feedback incorrect-feedback")"
+                         role="status">
+
+                        <h3>
+                            @(IsCorrect
+                                ? "✓ Correct Answer!"
+                                : "✕ Incorrect Answer")
+                        </h3>
+
+                        @if (!IsCorrect)
+                        {
+                            <p>
+
+                                <strong>Correct answer:</strong>
+
+                                @CurrentQuestion.Options[
+                                    CurrentQuestion.CorrectIndex]
+
+                            </p>
+                        }
+
+                        <p>
+                            @CurrentQuestion.Explanation
+                        </p>
+
+                    </div>
+                }
+
+                <!-- QUIZ CONTROLS -->
+
+                <div class="quiz-controls">
+
+                    <button type="button"
+                            class="quiz-secondary-button"
+                            @onclick="ReturnToSetup">
+
+                        ← Exit Quiz
+
+                    </button>
+
+                    <button type="button"
+                            class="dr-button dr-primary"
+                            disabled="@(!AnswerSubmitted)"
+                            @onclick="NextQuestion">
+
+                        @(CurrentIndex == Questions.Count - 1
+                            ? "View Results"
+                            : "Next Question") →
+
+                    </button>
+
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <!-- QUIZ RESULTS -->
+
+            <div class="quiz-result-card">
+
+                <div class="quiz-trophy">🏆</div>
+
+                <span class="section-label">
+                    QUIZ COMPLETED
+                </span>
+
+                <h2>@PerformanceMessage</h2>
+
+                <p class="quiz-description">
+                    You have completed the
+                    @SelectedCategory knowledge quiz.
+                </p>
+
+                <!-- ACCURACY CIRCLE -->
+
+                <div class="score-ring"
+                     style="@($"--score: {Accuracy}%")">
+
+                    <div class="score-ring-inner">
+
+                        <strong>@(Accuracy)%</strong>
+
+                        <span>Accuracy</span>
+
+                    </div>
+
+                </div>
+
+                <!-- PERFORMANCE STATISTICS -->
+
+                <div class="result-stat-grid">
+
+                    <div class="result-stat">
+
+                        <strong>@Questions.Count</strong>
+
+                        <span>Total Questions</span>
+
+                    </div>
+
+                    <div class="result-stat correct-stat">
+
+                        <strong>@Score</strong>
+
+                        <span>Correct Answers</span>
+
+                    </div>
+
+                    <div class="result-stat incorrect-stat">
+
+                        <strong>@IncorrectCount</strong>
+
+                        <span>Incorrect Answers</span>
+
+                    </div>
+
+                </div>
+
+                <!-- AUTOMATIC DATABASE STORAGE -->
+
+                <SaveTrainingResult @key="AttemptKey"
+                                    AttemptKey="@AttemptKey"
+                                    Category="@SelectedCategory"
+                                    Total="@Questions.Count"
+                                    Correct="@Score"
+                                    Breakdown="@CategoryBreakdown" />
+
+                <p class="result-note">
+                    Your score measures your knowledge of
+                    these quiz questions, not your ability
+                    to respond safely in every emergency.
+                </p>
+
+                <div class="result-actions">
+
+                    <button type="button"
+                            class="dr-button dr-primary"
+                            @onclick="StartQuiz">
+
+                        ↻ Retry Quiz
+
+                    </button>
+
+                    <button type="button"
+                            class="quiz-secondary-button"
+                            @onclick="ReturnToSetup">
+
+                        Choose Another Category
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CATEGORY-WISE PERFORMANCE -->
+
+            <div class="quiz-review-card">
+
+                <h2>Category Performance</h2>
+
+                @foreach (var group in CategoryBreakdown)
+                {
+                    int percentage =
+                        group.Correct * 100 / group.Total;
+
+                    <div class="category-performance">
+
+                        <div class="category-performance-heading">
+
+                            <strong>@group.Category</strong>
+
+                            <span>
+                                @group.Correct / @group.Total correct
+                            </span>
+
+                        </div>
+
+                        <div class="progress-track">
+
+                            <div class="progress-fill"
+                                 style="@($"width: {percentage}%")">
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- INCORRECT ANSWER REVIEW -->
+
+            <div class="quiz-review-card">
+
+                <h2>Review Your Answers</h2>
+
+                @if (IncorrectCount == 0)
+                {
+                    <div class="quiz-feedback correct-feedback">
+
+                        <h3>✓ All answers are correct!</h3>
+
+                        <p>
+                            Excellent performance.
+                            Continue practising regularly.
+                        </p>
+
+                    </div>
+                }
+                else
+                {
+                    <p class="quiz-description">
+
+                        Review the questions you answered
+                        incorrectly and learn from your mistakes.
+
+                    </p>
+
+                    @foreach (var answer in Answers.Where(
+                        a => !a.IsCorrect))
+                    {
+                        <article class="review-item">
+
+                            <span class="quiz-category">
+                                @answer.Question.Category
+                            </span>
+
+                            <h3>@answer.Question.Question</h3>
+
+                            <p class="review-wrong">
+
+                                <strong>Your Answer:</strong>
+
+                                @answer.Question.Options[
+                                    answer.SelectedIndex]
+
+                            </p>
+
+                            <p class="review-correct">
+
+                                <strong>Correct Answer:</strong>
+
+                                @answer.Question.Options[
+                                    answer.Question.CorrectIndex]
+
+                            </p>
+
+                            <p class="review-explanation">
+
+                                @answer.Question.Explanation
+
+                            </p>
+
+                        </article>
+                    }
+                }
+
+            </div>
+        }
+
+        <!-- OFFICIAL RESOURCES -->
+
+        <div class="quiz-resource-note">
+
+            For educational use. During real emergencies,
+            always follow local official safety instructions.
+
+            <a href="https://sachet.ndma.gov.in/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Official NDMA alerts ↗
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Available disaster categories.
+    private readonly List<string> Categories =
+        QuizData.GetCategories();
+
+    private string SelectedCategory = "All Disasters";
+
+    private List<QuizQuestion> Questions = new();
+
+    private readonly List<QuizAnswer> Answers = new();
+
+    // Unique identifier for each quiz attempt.
+    private Guid AttemptKey;
+
+    // Model representing a submitted answer.
+    private record QuizAnswer(
+        QuizQuestion Question,
+        int SelectedIndex)
+    {
+        public bool IsCorrect =>
+            SelectedIndex == Question.CorrectIndex;
+    }
+
+    // Quiz state.
+    private bool QuizStarted;
+
+    private bool QuizCompleted;
+
+    private bool AnswerSubmitted;
+
+    private int CurrentIndex;
+
+    private int SelectedAnswer = -1;
+
+    // Retrieve the current question.
+    private QuizQuestion CurrentQuestion =>
+        Questions[CurrentIndex];
+
+    // Available questions.
+    private int QuestionCount =>
+        QuizData.GetByCategory(SelectedCategory).Count;
+
+    // Count correct answers.
+    private int Score =>
+        Answers.Count(a => a.IsCorrect);
+
+    // Count incorrect answers.
+    private int IncorrectCount =>
+        Answers.Count(a => !a.IsCorrect);
+
+    // Check the selected answer.
+    private bool IsCorrect =>
+        SelectedAnswer == CurrentQuestion.CorrectIndex;
+
+    // Calculate quiz progress.
+    private int QuizProgress =>
+        Questions.Count == 0
+            ? 0
+            : Answers.Count * 100 / Questions.Count;
+
+    // Calculate final accuracy.
+    private int Accuracy =>
+        Questions.Count == 0
+            ? 0
+            : (int)Math.Round(
+                Score * 100.0 / Questions.Count
+            );
+
+    // Store actual performance in each disaster category.
+    private List<TrainingCategoryScore> CategoryBreakdown =>
+        Answers
+            .GroupBy(a => a.Question.Category)
+            .Select(g => new TrainingCategoryScore(
+                g.Key,
+                g.Count(a => a.IsCorrect),
+                g.Count()
+            ))
+            .ToList();
+
+    // Generate performance message.
+    private string PerformanceMessage =>
+        Accuracy switch
+        {
+            100 => "Outstanding Performance!",
+
+            >= 80 => "Excellent Work!",
+
+            >= 60 => "Good Progress!",
+
+            >= 40 => "Keep Learning!",
+
+            _ => "Every Mistake Is a Learning Opportunity!"
+        };
+
+    // Start or restart a quiz.
+    private void StartQuiz()
+    {
+        Questions = QuizData
+            .GetByCategory(SelectedCategory)
+            .OrderBy(_ => Random.Shared.Next())
+            .ToList();
+
+        AttemptKey = Guid.NewGuid();
+
+        Answers.Clear();
+
+        CurrentIndex = 0;
+
+        SelectedAnswer = -1;
+
+        AnswerSubmitted = false;
+
+        QuizCompleted = false;
+
+        QuizStarted = Questions.Count > 0;
+    }
+
+    // Submit and evaluate an answer.
+    private void SubmitAnswer(int optionIndex)
+    {
+        if (!QuizStarted ||
+            AnswerSubmitted ||
+            QuizCompleted ||
+            optionIndex < 0 ||
+            optionIndex >= CurrentQuestion.Options.Length)
+        {
+            return;
+        }
+
+        SelectedAnswer = optionIndex;
+
+        Answers.Add(
+            new QuizAnswer(
+                CurrentQuestion,
+                optionIndex
+            )
+        );
+
+        AnswerSubmitted = true;
+    }
+
+    // Move to the next question.
+    private void NextQuestion()
+    {
+        if (!QuizStarted ||
+            !AnswerSubmitted ||
+            QuizCompleted)
+        {
+            return;
+        }
+
+        if (CurrentIndex == Questions.Count - 1)
+        {
+            QuizCompleted = true;
+        }
+        else
+        {
+            CurrentIndex++;
+
+            SelectedAnswer = -1;
+
+            AnswerSubmitted = false;
+        }
+    }
+
+    // Determine answer styling.
+    private string GetOptionClass(int index)
+    {
+        if (!AnswerSubmitted)
+        {
+            return "quiz-option";
+        }
+
+        if (index == CurrentQuestion.CorrectIndex)
+        {
+            return "quiz-option option-correct";
+        }
+
+        return index == SelectedAnswer
+            ? "quiz-option option-incorrect"
+            : "quiz-option option-neutral";
+    }
+
+    // Return to category selection.
+    private void ReturnToSetup()
+    {
+        QuizStarted = false;
+
+        QuizCompleted = false;
+
+        AnswerSubmitted = false;
+
+        SelectedAnswer = -1;
+
+        CurrentIndex = 0;
+
+        Answers.Clear();
+
+        Questions.Clear();
+    }
+}

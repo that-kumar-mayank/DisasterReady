@@ -1,0 +1,87 @@
+﻿@page "/not-found"
+
+@using Microsoft.AspNetCore.Http
+
+<PageTitle>Page Unavailable | DisasterReady</PageTitle>
+
+<section class="not-found-section">
+
+    <div class="dr-container">
+
+        <div class="not-found-card">
+
+            <div class="not-found-icon">
+                🧭
+            </div>
+
+            <span class="section-label">
+                DISASTERREADY / PAGE UNAVAILABLE
+            </span>
+
+            <div class="not-found-code">
+                @StatusCode
+            </div>
+
+            @if (StatusCode == 404)
+            {
+                <h1>Looks like you've lost your way.</h1>
+
+                <p>
+                    The page you are looking for may have
+                    been moved, removed or does not exist.
+                </p>
+            }
+            else
+            {
+                <h1>Unable to complete your request.</h1>
+
+                <p>
+                    The requested operation could not be
+                    completed. Return to the homepage
+                    and try again.
+                </p>
+            }
+
+            <div class="not-found-actions">
+
+                <a href="/"
+                   class="dr-button dr-primary"
+                   data-enhance-nav="false">
+
+                    ← Return to Home
+
+                </a>
+
+                <a href="/emergency-contacts"
+                   class="not-found-secondary">
+
+                    Emergency Resources →
+
+                </a>
+
+            </div>
+
+            <div class="not-found-footer">
+
+                Prepared today. Safer tomorrow.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    // Display the actual HTTP error code when available.
+    private int StatusCode =>
+        HttpContext?.Response.StatusCode is int code
+        && code >= 400
+            ? code
+            : 404;
+}

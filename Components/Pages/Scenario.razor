@@ -1,0 +1,777 @@
+﻿@page "/scenario"
+@rendermode InteractiveServer
+
+@using DisasterReady.Data
+
+<PageTitle>Scenario Simulator | DisasterReady</PageTitle>
+
+<!-- PAGE HEADER -->
+
+<section class="detail-hero">
+
+    <div class="dr-container">
+
+        <a href="/#practice" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="detail-hero-content">
+
+            <div class="detail-icon">🎯</div>
+
+            <div>
+
+                <span class="detail-label">
+                    SIMULATION TRAINING
+                </span>
+
+                <h1>Scenario Simulator</h1>
+
+                <p>
+                    Experience fictional emergency situations,
+                    make important decisions and learn
+                    how to respond to disasters.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="sim-section">
+
+    <div class="dr-container">
+
+        @if (ActiveScenario == null)
+        {
+            <!-- SCENARIO SELECTION -->
+
+            <span class="section-label">
+                CHOOSE YOUR TRAINING SCENARIO
+            </span>
+
+            <h2 class="sim-heading">
+                What would you do?
+            </h2>
+
+            <p class="section-description">
+                Select a disaster scenario and complete
+                three emergency decision-making stages.
+            </p>
+
+            <div class="sim-overview">
+
+                <div>
+                    <strong>@Scenarios.Count</strong>
+                    <span>Disaster Scenarios</span>
+                </div>
+
+                <div>
+                    <strong>@TotalStages</strong>
+                    <span>Decision Stages</span>
+                </div>
+
+                <div>
+                    <strong>300</strong>
+                    <span>Maximum Points per Scenario</span>
+                </div>
+
+            </div>
+
+            <div class="sim-selection-grid">
+
+                @foreach (var scenario in Scenarios)
+                {
+                    <article class="sim-selection-card">
+
+                        <div class="disaster-icon">
+                            @scenario.Icon
+                        </div>
+
+                        <h3>@scenario.Name</h3>
+
+                        <p>@scenario.Description</p>
+
+                        <div class="sim-card-meta">
+
+                            <span>
+                                @scenario.Stages.Length stages
+                            </span>
+
+                            <span>
+                                Training exercise
+                            </span>
+
+                        </div>
+
+                        <button type="button"
+                                class="dr-button dr-primary"
+                                @onclick="() => StartScenario(scenario)">
+
+                            Start Simulation →
+
+                        </button>
+
+                    </article>
+                }
+
+            </div>
+        }
+        else if (!SimulationCompleted)
+        {
+            <!-- ACTIVE SIMULATION -->
+
+            <div class="sim-workspace">
+
+                <!-- SIMULATION SIDEBAR -->
+
+                <aside class="sim-sidebar">
+
+                    <div class="sim-sidebar-icon">
+                        @ActiveScenario.Icon
+                    </div>
+
+                    <h3>@ActiveScenario.Name</h3>
+
+                    <span class="sim-training-label">
+                        Fictional Training
+                    </span>
+
+                    <div class="sim-score-box">
+
+                        <span>Decision Score</span>
+
+                        <strong>@Score / @MaximumScore</strong>
+
+                        <div class="progress-track">
+
+                            <div class="progress-fill"
+                                 style="@($"width: {ScorePercentage}%")">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <h4>Scenario Stages</h4>
+
+                    @for (int i = 0;
+                          i < ActiveScenario.Stages.Length;
+                          i++)
+                    {
+                        int index = i;
+
+                        <div class="@GetStageClass(index)">
+
+                            <span class="sim-step-number">
+
+                                @(index < Decisions.Count
+                                    ? "✓"
+                                    : (index + 1).ToString())
+
+                            </span>
+
+                            <div>
+
+                                <strong>
+                                    Stage @(index + 1)
+                                </strong>
+
+                                <small>
+                                    @ActiveScenario.Stages[index].Title
+                                </small>
+
+                            </div>
+
+                        </div>
+                    }
+
+                    <button type="button"
+                            class="sim-secondary-button"
+                            @onclick="ReturnToSelection">
+
+                        ← Exit Simulation
+
+                    </button>
+
+                </aside>
+
+                <!-- MAIN TRAINING AREA -->
+
+                <article class="sim-main-card">
+
+                    <div class="sim-topbar">
+
+                        <span class="sim-stage-badge">
+
+                            Stage @(CurrentIndex + 1)
+                            of @ActiveScenario.Stages.Length
+
+                        </span>
+
+                        <span class="sim-progress-text">
+                            @(Progress)% completed
+                        </span>
+
+                    </div>
+
+                    <!-- PROGRESS BAR -->
+
+                    <div class="progress-track"
+                         role="progressbar"
+                         aria-label="Scenario progress"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="@Progress">
+
+                        <div class="progress-fill"
+                             style="@($"width: {Progress}%")">
+                        </div>
+
+                    </div>
+
+                    <!-- EMERGENCY SITUATION -->
+
+                    <div class="sim-situation">
+
+                        <div class="sim-situation-icon">
+                            @ActiveScenario.Icon
+                        </div>
+
+                        <span>EMERGENCY SITUATION</span>
+
+                        <h2>@CurrentStage.Title</h2>
+
+                        <p>@CurrentStage.Situation</p>
+
+                    </div>
+
+                    <h3 class="sim-question">
+                        What would you do?
+                    </h3>
+
+                    <!-- DECISION OPTIONS -->
+
+                    <div class="sim-options">
+
+                        @for (int i = 0;
+                              i < CurrentStage.Options.Length;
+                              i++)
+                        {
+                            int optionIndex = i;
+
+                            <button type="button"
+                                    class="@GetOptionClass(optionIndex)"
+                                    disabled="@DecisionSubmitted"
+                                    @onclick="() => SubmitDecision(optionIndex)">
+
+                                <span class="sim-option-letter">
+                                    @((char)('A' + optionIndex))
+                                </span>
+
+                                <span class="sim-option-text">
+                                    @CurrentStage.Options[optionIndex]
+                                </span>
+
+                                @if (DecisionSubmitted &&
+                                     optionIndex == CurrentStage.CorrectIndex)
+                                {
+                                    <span class="sim-answer-symbol">✓</span>
+                                }
+                                else if (DecisionSubmitted &&
+                                         optionIndex == SelectedOption)
+                                {
+                                    <span class="sim-answer-symbol">✕</span>
+                                }
+
+                            </button>
+                        }
+
+                    </div>
+
+                    <!-- DECISION FEEDBACK -->
+                    @if (DecisionSubmitted)
+                    {
+                        <div class="@(IsCorrect
+                             ? "sim-feedback sim-success"
+                             : "sim-feedback sim-danger")"
+                             role="status">
+
+                            <div class="sim-feedback-heading">
+
+                                <h3>
+
+                                    @(IsCorrect
+                                        ? "✓ Recommended Decision"
+                                        : "✕ Unsafe Decision")
+
+                                </h3>
+
+                                <strong>
+
+                                    @(IsCorrect
+                                        ? "+100 points"
+                                        : "+0 points")
+
+                                </strong>
+
+                            </div>
+
+                            @if (!IsCorrect)
+                            {
+                                <p>
+
+                                    <strong>Recommended action:</strong>
+
+                                    @CurrentStage.Options[
+                                        CurrentStage.CorrectIndex]
+
+                                </p>
+                            }
+
+                            <p>@CurrentStage.Explanation</p>
+
+                            <small>
+
+                                The next stage continues from
+                                an assumed safe training situation.
+
+                            </small>
+
+                        </div>
+                    }
+
+                    <!-- CONTINUE SIMULATION -->
+
+                    <div class="sim-controls">
+
+                        <button type="button"
+                                class="dr-button dr-primary"
+                                disabled="@(!DecisionSubmitted)"
+                                @onclick="NextStage">
+
+                            @(CurrentIndex ==
+                                ActiveScenario.Stages.Length - 1
+                                ? "View Performance"
+                                : "Continue Scenario") →
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+        }
+        else
+        {
+            <!-- SIMULATION RESULTS -->
+
+            <div class="sim-result-card">
+
+                <div class="sim-result-icon">🏆</div>
+
+                <span class="section-label">
+                    SIMULATION COMPLETED
+                </span>
+
+                <h2>@PerformanceMessage</h2>
+
+                <p>
+                    You have completed the
+                    @ActiveScenario.Name training scenario.
+                </p>
+
+                <!-- ACCURACY CIRCLE -->
+
+                <div class="sim-score-ring"
+                     style="@($"--score: {ScorePercentage}%")">
+
+                    <div class="sim-score-inner">
+
+                        <strong>@(ScorePercentage)%</strong>
+
+                        <span>Decision Accuracy</span>
+
+                    </div>
+
+                </div>
+
+                <!-- RESULT STATISTICS -->
+
+                <div class="sim-result-stats">
+
+                    <div>
+
+                        <strong>@Score</strong>
+
+                        <span>Points Earned</span>
+
+                    </div>
+
+                    <div>
+
+                        <strong class="sim-green">
+                            @CorrectDecisions
+                        </strong>
+
+                        <span>Recommended Decisions</span>
+
+                    </div>
+
+                    <div>
+
+                        <strong class="sim-red">
+                            @IncorrectDecisions
+                        </strong>
+
+                        <span>Unsafe Decisions</span>
+
+                    </div>
+
+                </div>
+
+                <!-- AUTOMATIC DATABASE STORAGE -->
+
+                <SaveTrainingResult @key="AttemptKey"
+                                    AttemptKey="@AttemptKey"
+                                    Category="@ActiveScenario.Name"
+                                    Total="@ActiveScenario.Stages.Length"
+                                    Correct="@CorrectDecisions"
+                                    IsScenario="true" />
+
+                <p class="sim-disclaimer">
+
+                    Your score measures performance in this
+                    educational exercise only. It does not
+                    estimate survival probability or certify
+                    emergency preparedness.
+
+                </p>
+
+                <!-- RESULT ACTIONS -->
+
+                <div class="sim-result-actions">
+
+                    <button type="button"
+                            class="dr-button dr-primary"
+                            @onclick="ReplayScenario">
+
+                        ↻ Replay Scenario
+
+                    </button>
+
+                    <button type="button"
+                            class="sim-secondary-button"
+                            @onclick="ReturnToSelection">
+
+                        Choose Another Disaster
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- DECISION REVIEW -->
+
+            <div class="sim-review-card">
+
+                <h2>Your Decision Report</h2>
+
+                @foreach (var decision in Decisions)
+                {
+                    <article class="sim-review-item">
+
+                        <div class="sim-review-heading">
+
+                            <h3>@decision.Stage.Title</h3>
+
+                            <span class="@(decision.IsCorrect
+                                  ? "sim-review-correct"
+                                  : "sim-review-incorrect")">
+
+                                @(decision.IsCorrect
+                                    ? "✓ Recommended"
+                                    : "✕ Unsafe")
+
+                            </span>
+
+                        </div>
+
+                        <p>@decision.Stage.Situation</p>
+
+                        <p class="@(decision.IsCorrect
+                            ? "sim-green"
+                            : "sim-red")">
+
+                            <strong>Your decision:</strong>
+
+                            @decision.Stage.Options[
+                                decision.SelectedIndex]
+
+                        </p>
+
+                        @if (!decision.IsCorrect)
+                        {
+                            <p class="sim-green">
+
+                                <strong>Recommended decision:</strong>
+
+                                @decision.Stage.Options[
+                                    decision.Stage.CorrectIndex]
+
+                            </p>
+                        }
+
+                        <div class="sim-review-explanation">
+
+                            @decision.Stage.Explanation
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+        <!-- OFFICIAL SAFETY RESOURCES -->
+
+        <div class="sim-resource-note">
+
+            All situations are fictional learning exercises.
+            During an actual disaster, follow official
+            emergency instructions.
+
+            <a href="https://sachet.ndma.gov.in/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Official NDMA alerts ↗
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Retrieve all disaster scenarios.
+    private readonly List<DisasterScenario> Scenarios =
+        ScenarioData.GetAll();
+
+    // Currently selected scenario.
+    private DisasterScenario? ActiveScenario;
+
+    // Store all submitted decisions.
+    private readonly List<DecisionResult> Decisions = new();
+
+    // Unique identifier for each simulation attempt.
+    private Guid AttemptKey;
+
+    // Model representing a submitted decision.
+    private record DecisionResult(
+        ScenarioStage Stage,
+        int SelectedIndex)
+    {
+        public bool IsCorrect =>
+            SelectedIndex == Stage.CorrectIndex;
+    }
+
+    // Simulation state.
+    private int CurrentIndex;
+
+    private int SelectedOption = -1;
+
+    private bool DecisionSubmitted;
+
+    private bool SimulationCompleted;
+
+    // Count all available decision stages.
+    private int TotalStages =>
+        Scenarios.Sum(s => s.Stages.Length);
+
+    // Retrieve the current stage.
+    private ScenarioStage CurrentStage =>
+        ActiveScenario!.Stages[CurrentIndex];
+
+    // Count recommended decisions.
+    private int CorrectDecisions =>
+        Decisions.Count(d => d.IsCorrect);
+
+    // Count unsafe decisions.
+    private int IncorrectDecisions =>
+        Decisions.Count(d => !d.IsCorrect);
+
+    // Award 100 points for every recommended decision.
+    private int Score =>
+        CorrectDecisions * 100;
+
+    // Calculate maximum possible score.
+    private int MaximumScore =>
+        (ActiveScenario?.Stages.Length ?? 0) * 100;
+
+    // Calculate decision accuracy.
+    private int ScorePercentage =>
+        MaximumScore == 0
+            ? 0
+            : (int)Math.Round(
+                Score * 100.0 / MaximumScore
+            );
+
+    // Calculate simulation completion progress.
+    private int Progress =>
+        ActiveScenario == null
+            ? 0
+            : Decisions.Count * 100 /
+                ActiveScenario.Stages.Length;
+
+    // Check whether the decision is recommended.
+    private bool IsCorrect =>
+        SelectedOption == CurrentStage.CorrectIndex;
+
+    // Generate final performance message.
+    private string PerformanceMessage =>
+        ScorePercentage switch
+        {
+            100 => "Excellent Decision-Making!",
+
+            >= 67 => "Great Progress!",
+
+            >= 33 => "Keep Practising!",
+
+            _ => "Learn, Prepare and Try Again!"
+        };
+
+    // Start a new simulation.
+    private void StartScenario(DisasterScenario scenario)
+    {
+        ActiveScenario = scenario;
+
+        AttemptKey = Guid.NewGuid();
+
+        CurrentIndex = 0;
+
+        SelectedOption = -1;
+
+        DecisionSubmitted = false;
+
+        SimulationCompleted = false;
+
+        Decisions.Clear();
+    }
+
+    // Submit and evaluate a decision.
+    private void SubmitDecision(int index)
+    {
+        if (ActiveScenario == null ||
+            DecisionSubmitted ||
+            SimulationCompleted ||
+            index < 0 ||
+            index >= CurrentStage.Options.Length)
+        {
+            return;
+        }
+
+        SelectedOption = index;
+
+        Decisions.Add(
+            new DecisionResult(
+                CurrentStage,
+                index
+            )
+        );
+
+        DecisionSubmitted = true;
+    }
+
+    // Move to the next training stage.
+    private void NextStage()
+    {
+        if (ActiveScenario == null ||
+            !DecisionSubmitted ||
+            SimulationCompleted)
+        {
+            return;
+        }
+
+        if (CurrentIndex == ActiveScenario.Stages.Length - 1)
+        {
+            SimulationCompleted = true;
+        }
+        else
+        {
+            CurrentIndex++;
+
+            SelectedOption = -1;
+
+            DecisionSubmitted = false;
+        }
+    }
+
+    // Replay the current scenario.
+    private void ReplayScenario()
+    {
+        if (ActiveScenario != null)
+        {
+            StartScenario(ActiveScenario);
+        }
+    }
+
+    // Return to scenario selection.
+    private void ReturnToSelection()
+    {
+        ActiveScenario = null;
+
+        CurrentIndex = 0;
+
+        SelectedOption = -1;
+
+        DecisionSubmitted = false;
+
+        SimulationCompleted = false;
+
+        Decisions.Clear();
+    }
+
+    // Determine decision styling.
+    private string GetOptionClass(int index)
+    {
+        if (!DecisionSubmitted)
+        {
+            return "sim-option";
+        }
+
+        if (index == CurrentStage.CorrectIndex)
+        {
+            return "sim-option sim-option-correct";
+        }
+
+        return index == SelectedOption
+            ? "sim-option sim-option-incorrect"
+            : "sim-option sim-option-neutral";
+    }
+
+    // Determine sidebar stage styling.
+    private string GetStageClass(int index)
+    {
+        if (index < Decisions.Count)
+        {
+            return "sim-step sim-step-done";
+        }
+
+        if (index == CurrentIndex)
+        {
+            return "sim-step sim-step-active";
+        }
+
+        return "sim-step";
+    }
+}

@@ -1,0 +1,270 @@
+﻿@using DisasterReady.Data
+@using DisasterReady.Models
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Text.Json
+
+@inject AuthenticationStateProvider AuthState
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ILogger<SaveTrainingResult> Logger
+
+<div style="margin: 24px 0;
+    padding: 18px;
+    border: 1px solid #BFDBFE;
+    border-radius: 12px;
+    background: #EFF6FF;
+    text-align: left;">
+
+    <AuthorizeView>
+
+        <Authorized>
+
+            <strong style="color: #142D4E;">
+                Learning history
+            </strong>
+
+            <p role="status" style="margin: 8px 0 12px;">
+                @Status
+            </p>
+
+            @if (Saved)
+            {
+                <a href="/dashboard"
+                   data-enhance-nav="false"
+                   class="dr-button dr-primary">
+
+                    View My Dashboard →
+
+                </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="dr-button dr-primary"
+                        disabled="@Busy"
+                        @onclick="SaveAsync">
+
+                    @(Busy
+                        ? "Saving..."
+                        : "Save Result / Retry")
+
+                </button>
+            }
+
+        </Authorized>
+
+        <NotAuthorized>
+
+            <strong>
+                Want to keep your future results?
+            </strong>
+
+            <p style="margin: 8px 0 12px;">
+
+                Guest results are not saved.
+                Signing in now will start a new session.
+
+            </p>
+
+            <a href="/account/login"
+               data-enhance-nav="false"
+               class="dr-button dr-primary">
+
+                Sign In
+
+            </a>
+
+        </NotAuthorized>
+
+    </AuthorizeView>
+
+</div>
+
+@code {
+
+    [Parameter]
+    public Guid AttemptKey { get; set; }
+
+    [Parameter]
+    public string Category { get; set; } = "";
+
+    [Parameter]
+    public int Total { get; set; }
+
+    [Parameter]
+    public int Correct { get; set; }
+
+    [Parameter]
+    public bool IsScenario { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<TrainingCategoryScore>? Breakdown
+    {
+        get;
+        set;
+    }
+
+    private bool Busy;
+
+    private bool Saved;
+
+    private string Status =
+        "Preparing to save your result...";
+
+    // Runs only after interactive rendering.
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
+    {
+        if (firstRender &&
+            (await AuthState.GetAuthenticationStateAsync())
+                .User.Identity?.IsAuthenticated == true)
+        {
+            await SaveAsync();
+        }
+    }
+
+    // Automatically save the completed training result.
+    private async Task SaveAsync()
+    {
+        if (Busy || Saved)
+        {
+            return;
+        }
+
+        Busy = true;
+
+        Status = "Saving your result...";
+
+        StateHasChanged();
+
+        try
+        {
+            if (AttemptKey == Guid.Empty ||
+                Total <= 0 ||
+                Correct < 0 ||
+                Correct > Total)
+            {
+                throw new InvalidOperationException(
+                    "Invalid training result."
+                );
+            }
+
+            await using var db =
+                await DbFactory.CreateDbContextAsync();
+
+            var principal =
+                (await AuthState.GetAuthenticationStateAsync())
+                .User;
+
+            var userId =
+                await UserProgressAccess.GetUserIdAsync(
+                    principal,
+                    db
+                );
+
+            if (userId == null)
+            {
+                Status =
+                    "Your session is no longer valid. " +
+                    "Sign in again before starting another attempt.";
+
+                return;
+            }
+
+            int accuracy =
+                (int)Math.Round(Correct * 100.0 / Total);
+
+            // Save the scenario simulation result.
+            if (IsScenario)
+            {
+                if (!await db.ScenarioAttempts.AnyAsync(
+                    a => a.UserId == userId &&
+                         a.AttemptKey == AttemptKey))
+                {
+                    db.ScenarioAttempts.Add(
+                        new ScenarioAttempt
+                        {
+                            UserId = userId,
+
+                            AttemptKey = AttemptKey,
+
+                            Category = Category,
+
+                            TotalStages = Total,
+
+                            CorrectDecisions = Correct,
+
+                            Points = Correct * 100,
+
+                            Accuracy = accuracy,
+
+                            CompletedAtUtc = DateTime.UtcNow
+                        }
+                    );
+
+                    await db.SaveChangesAsync();
+                }
+            }
+
+            // Save the knowledge quiz result.
+            else
+            {
+                if (!await db.QuizAttempts.AnyAsync(
+                    a => a.UserId == userId &&
+                         a.AttemptKey == AttemptKey))
+                {
+                    db.QuizAttempts.Add(
+                        new QuizAttempt
+                        {
+                            UserId = userId,
+
+                            AttemptKey = AttemptKey,
+
+                            Category = Category,
+
+                            TotalQuestions = Total,
+
+                            CorrectAnswers = Correct,
+
+                            IncorrectAnswers = Total - Correct,
+
+                            Accuracy = accuracy,
+
+                            CompletedAtUtc = DateTime.UtcNow,
+
+                            CategoryBreakdownJson =
+                                JsonSerializer.Serialize(
+                                    Breakdown ??
+                                    Array.Empty<TrainingCategoryScore>()
+                                )
+                        }
+                    );
+
+                    await db.SaveChangesAsync();
+                }
+            }
+
+            Saved = true;
+
+            Status =
+                "✓ Result saved to your personal learning history.";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Unable to save training result."
+            );
+
+            Status =
+                "Unable to save the result. " +
+                "Please retry before leaving this page.";
+        }
+        finally
+        {
+            Busy = false;
+
+            StateHasChanged();
+        }
+    }
+}

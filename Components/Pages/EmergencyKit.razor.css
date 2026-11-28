@@ -1,0 +1,332 @@
+﻿
+/* =========================================
+   EMERGENCY KIT BUILDER
+   ========================================= */
+
+.kit-section {
+    padding: 65px 0;
+}
+
+    .kit-section h2 {
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin: 14px 0 25px;
+    }
+
+/* =========================================
+   HOUSEHOLD CONFIGURATION
+   ========================================= */
+
+.kit-configuration {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.kit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+    .kit-field label {
+        color: #142D4E;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .kit-field select {
+        width: 100%;
+        padding: 15px 18px;
+        background: #F5F8FF;
+        color: #142D4E;
+        border: 1px solid #BFDBFE;
+        border-radius: 10px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+        .kit-field select:hover {
+            border-color: #2563EB;
+        }
+
+        .kit-field select:focus {
+            border-color: #2563EB;
+            outline: 3px solid #DBEAFE;
+        }
+
+/* =========================================
+   SUPPLY SUMMARY CARDS
+   ========================================= */
+
+.kit-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.kit-summary-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 18px;
+    padding: 28px;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+    .kit-summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px #2563EB15;
+    }
+
+.kit-summary-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    background: #EFF6FF;
+    border-radius: 15px;
+    font-size: 29px;
+    margin-bottom: 20px;
+}
+
+.kit-summary-card span {
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kit-summary-card strong {
+    display: block;
+    color: #2563EB;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 800;
+    margin: 6px 0 12px;
+}
+
+.kit-summary-card p {
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.kit-note {
+    margin: 25px 0 0;
+    color: #64748B;
+    font-size: 13px;
+}
+
+/* =========================================
+   CHECKLIST SECTION
+   ========================================= */
+
+.kit-checklist-section {
+    background: #EAF2FF;
+}
+
+.kit-progress-card {
+    background: white;
+    border: 1px solid #DBEAFE;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px #2563EB08;
+}
+
+.kit-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+    .kit-status span {
+        color: #64748B;
+        font-size: 14px;
+    }
+
+/* =========================================
+   CATEGORY CARDS
+   ========================================= */
+
+.kit-category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.kit-category-card {
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 18px;
+    padding: 28px;
+}
+
+.kit-category-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #DBEAFE;
+}
+
+    .kit-category-heading h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #142D4E;
+        margin: 0;
+    }
+
+    .kit-category-heading span {
+        background: #EFF6FF;
+        color: #2563EB;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+/* =========================================
+   INDIVIDUAL CHECKLIST ITEMS
+   ========================================= */
+
+.kit-check-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 0;
+    border-bottom: 1px solid #EFF6FF;
+    cursor: pointer;
+}
+
+    .kit-check-item:last-child {
+        border-bottom: none;
+        padding-bottom: 5px;
+    }
+
+    .kit-check-item input {
+        width: 20px;
+        height: 20px;
+        accent-color: #2563EB;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .kit-check-item strong {
+        color: #142D4E;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .kit-check-item p {
+        color: #64748B;
+        font-size: 13px;
+        margin: 5px 0 0;
+    }
+
+    .kit-check-item input:checked + div strong {
+        color: #047857;
+    }
+
+    .kit-check-item:hover {
+        background: #F8FAFF;
+    }
+
+/* =========================================
+   SAFETY INFORMATION
+   ========================================= */
+
+.kit-safety-note {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    padding: 28px;
+    margin: 30px 0;
+    border-radius: 18px;
+}
+
+    .kit-safety-note h3 {
+        color: #92400E;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .kit-safety-note p {
+        color: #92400E;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .kit-safety-note a {
+        color: #2563EB;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+    .kit-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .kit-category-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .kit-section {
+        padding: 40px 0;
+    }
+
+    .kit-configuration,
+    .kit-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kit-configuration,
+    .kit-category-card,
+    .kit-progress-card {
+        padding: 22px;
+    }
+
+    .kit-status {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kit-category-heading h3 {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .kit-summary-card {
+        transition: none;
+    }
+
+        .kit-summary-card:hover {
+            transform: none;
+        }
+}

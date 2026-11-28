@@ -1,0 +1,506 @@
+﻿
+/* =========================================
+   FAMILY EMERGENCY PLANNER - LAYOUT
+   ========================================= */
+
+.planner-section {
+    padding: 65px 0 85px;
+}
+
+.planner-intro h2 {
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: #142D4E;
+    margin: 14px 0;
+}
+
+.planner-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+/* =========================================
+   PLANNER CARDS
+   ========================================= */
+
+.planner-card {
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 25px #2563EB08;
+}
+
+.planner-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #DBEAFE;
+}
+
+.planner-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    background: #EFF6FF;
+    border-radius: 15px;
+    font-size: 29px;
+    flex-shrink: 0;
+}
+
+.planner-card-heading h3 {
+    color: #142D4E;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.planner-card-heading p {
+    color: #64748B;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =========================================
+   INPUT FIELDS
+   ========================================= */
+
+.planner-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.planner-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.planner-card > .planner-field {
+    margin-bottom: 20px;
+}
+
+    .planner-card > .planner-field:last-child {
+        margin-bottom: 0;
+    }
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.planner-field > span {
+    color: #142D4E;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.planner-field input,
+.planner-field textarea {
+    width: 100%;
+    min-width: 0;
+    background: #F8FAFF;
+    color: #142D4E;
+    border: 1px solid #DBEAFE;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .planner-field input::placeholder,
+    .planner-field textarea::placeholder {
+        color: #64748B;
+    }
+
+    .planner-field input:hover,
+    .planner-field textarea:hover {
+        border-color: #93C5FD;
+    }
+
+    .planner-field input:focus,
+    .planner-field textarea:focus {
+        background: white;
+        border-color: #2563EB;
+        outline: none;
+        box-shadow: 0 0 0 4px #2563EB12;
+    }
+
+.planner-field textarea {
+    resize: vertical;
+}
+
+/* =========================================
+   DYNAMIC MEMBER AND CONTACT ENTRIES
+   ========================================= */
+
+.planner-entry {
+    background: #F8FAFF;
+    border: 1px solid #DBEAFE;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.entry-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+    .entry-heading strong {
+        color: #2563EB;
+        font-size: 14px;
+    }
+
+.remove-button {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+    .remove-button:hover {
+        background: #FEE2E2;
+    }
+
+.planner-entry input {
+    background: white;
+}
+
+/* =========================================
+   ADD AND RESET BUTTONS
+   ========================================= */
+
+.planner-add-button {
+    width: 100%;
+    padding: 14px;
+    border: 1px dashed #93C5FD;
+    border-radius: 10px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+    .planner-add-button:hover:not(:disabled) {
+        background: #DBEAFE;
+    }
+
+    .planner-add-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+.planner-reset-button {
+    width: 100%;
+    background: white;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+    .planner-reset-button:hover {
+        background: #FEF2F2;
+    }
+
+/* =========================================
+   LIVE PREVIEW
+   ========================================= */
+
+.planner-preview {
+    background: white;
+    border: 1px solid #DBEAFE;
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 12px 35px #2563EB0A;
+    overflow-wrap: anywhere;
+}
+
+.preview-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #DBEAFE;
+}
+
+.preview-logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 38px;
+    background: #2563EB;
+    color: white;
+    border-radius: 9px 9px 14px 14px;
+    font-size: 21px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.preview-brand strong {
+    color: #142D4E;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+    .preview-brand strong span {
+        color: #2563EB;
+    }
+
+.planner-preview > h2 {
+    font-size: 29px;
+    font-weight: 800;
+    color: #142D4E;
+    letter-spacing: -1px;
+    margin: 12px 0 8px;
+}
+
+.preview-subtitle {
+    color: #64748B;
+    font-size: 16px;
+    margin-bottom: 28px;
+}
+
+/* =========================================
+   PREVIEW SECTIONS
+   ========================================= */
+
+.preview-section {
+    border-top: 1px solid #DBEAFE;
+    padding-top: 20px;
+    margin-top: 24px;
+}
+
+    .preview-section h3 {
+        color: #2563EB;
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+.preview-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+    .preview-info span {
+        color: #64748B;
+        flex-shrink: 0;
+    }
+
+    .preview-info strong {
+        color: #142D4E;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+.preview-empty {
+    background: #F8FAFF;
+    color: #64748B;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.preview-person {
+    background: #F8FAFF;
+    border: 1px solid #DBEAFE;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+    .preview-person > strong {
+        color: #142D4E;
+        font-size: 15px;
+    }
+
+    .preview-person p {
+        color: #64748B;
+        font-size: 13px;
+        margin: 7px 0 0;
+    }
+
+.preview-paragraph {
+    margin-bottom: 16px;
+}
+
+    .preview-paragraph strong {
+        color: #142D4E;
+        font-size: 13px;
+    }
+
+    .preview-paragraph p {
+        color: #64748B;
+        font-size: 13px;
+        line-height: 1.8;
+        margin: 5px 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+/* =========================================
+   EMERGENCY HELPLINE
+   ========================================= */
+
+.preview-emergency {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+    .preview-emergency span {
+        color: #991B1B;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .preview-emergency strong {
+        color: #DC2626;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+/* =========================================
+   SAFETY AND PRIVACY
+   ========================================= */
+
+.preview-safety {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    border-radius: 11px;
+    padding: 17px;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 25px;
+}
+
+.preview-footer {
+    color: #64748B;
+    font-size: 12px;
+    text-align: center;
+    margin: 25px 0 0;
+}
+
+.print-button {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 20px;
+}
+
+.planner-privacy {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 15px 0;
+    text-align: center;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+    .planner-workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .planner-section {
+        padding: 40px 0 55px;
+    }
+
+    .planner-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .planner-card,
+    .planner-preview {
+        padding: 20px;
+        border-radius: 17px;
+    }
+
+    .planner-entry {
+        padding: 15px;
+    }
+
+    .planner-card-heading h3 {
+        font-size: 18px;
+    }
+
+    .planner-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 24px;
+    }
+
+    .planner-preview > h2 {
+        font-size: 25px;
+    }
+
+    .preview-info {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .preview-info strong {
+            text-align: left;
+        }
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .planner-field input,
+    .planner-field textarea,
+    .planner-add-button,
+    .planner-reset-button,
+    .remove-button {
+        transition: none;
+    }
+}

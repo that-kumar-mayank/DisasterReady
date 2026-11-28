@@ -1,0 +1,121 @@
+﻿
+/* PAGE LAYOUT */
+
+.application-error-section {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    padding: 60px 0;
+}
+
+/* ERROR CARD */
+
+.application-error-card {
+    max-width: 800px;
+    margin: auto;
+    padding: 50px 35px;
+    text-align: center;
+    background: var(--dr-theme-surface, #FFFFFF);
+    border: 1px solid var(--dr-theme-border, #DBEAFE);
+    border-radius: 25px;
+    box-shadow: 0 15px 45px #2563EB0A;
+}
+
+.application-error-icon {
+    display: grid;
+    place-items: center;
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 25px;
+    background: var(--dr-theme-secondary, #EFF6FF);
+    border-radius: 50%;
+    font-size: 40px;
+}
+
+/* ERROR CODE */
+
+.application-error-code {
+    color: var(--dr-theme-accent, #2563EB);
+    font-size: clamp(80px, 12vw, 135px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -5px;
+    margin: 18px 0;
+}
+
+/* TEXT */
+
+.application-error-card h1 {
+    color: var(--dr-theme-heading, #142D4E);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.application-error-card p {
+    color: var(--dr-theme-muted, #64748B);
+    max-width: 550px;
+    margin: 0 auto 25px;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* ERROR REFERENCE */
+
+.error-reference {
+    max-width: 550px;
+    margin: 0 auto 30px;
+    padding: 18px;
+    background: var(--dr-theme-secondary, #EFF6FF);
+    border: 1px solid var(--dr-theme-border, #DBEAFE);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+    .error-reference span {
+        display: block;
+        color: var(--dr-theme-muted, #64748B);
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .error-reference code {
+        color: var(--dr-theme-accent, #2563EB);
+        font-size: 13px;
+    }
+
+/* BUTTON */
+
+.application-error-actions {
+    display: flex;
+    justify-content: center;
+}
+
+/* FOOTER */
+
+.application-error-footer {
+    border-top: 1px solid var(--dr-theme-border, #DBEAFE);
+    padding-top: 25px;
+    margin-top: 35px;
+}
+
+    .application-error-footer p {
+        margin: 0 auto;
+        font-size: 13px;
+    }
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+    .application-error-section {
+        padding: 30px 0;
+    }
+
+    .application-error-card {
+        padding: 35px 20px;
+    }
+
+    .application-error-actions > a {
+        width: 100%;
+    }
+}

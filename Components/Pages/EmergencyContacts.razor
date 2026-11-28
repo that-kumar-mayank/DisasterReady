@@ -1,0 +1,501 @@
+﻿@page "/emergency-contacts"
+@rendermode InteractiveServer
+
+@using DisasterReady.Data
+
+<PageTitle>Emergency Contacts | DisasterReady</PageTitle>
+
+<!-- PAGE HEADER -->
+
+<section class="detail-hero">
+
+    <div class="dr-container">
+
+        <a href="/" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="detail-hero-content">
+
+            <div class="detail-icon">📞</div>
+
+            <div>
+
+                <span class="detail-label">
+                    EMERGENCY RESOURCE CENTRE
+                </span>
+
+                <h1>Emergency Contacts</h1>
+
+                <p>
+                    Find essential emergency helplines,
+                    official disaster warnings and trusted
+                    government resources across India.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- NATIONAL EMERGENCY NUMBER -->
+
+<section class="contacts-section">
+
+    <div class="dr-container">
+
+        <div class="emergency-banner">
+
+            <div class="emergency-banner-content">
+
+                <div class="emergency-label">
+                    <span class="emergency-dot"></span>
+                    IMMEDIATE EMERGENCY ASSISTANCE
+                </div>
+
+                <h2>Need urgent help?</h2>
+
+                <p>
+                    Contact India's integrated emergency
+                    response service for police, fire,
+                    medical and other emergencies.
+                </p>
+
+                <span class="emergency-country">
+                    🇮🇳 Available across India
+                </span>
+
+            </div>
+
+            <div class="emergency-call-box">
+
+                <span>National Emergency Number</span>
+
+                <strong>112</strong>
+
+                <a href="tel:112"
+                   class="emergency-call-button">
+
+                    ☎ Call 112
+
+                </a>
+
+                <small>
+                    For genuine emergencies only.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- EMERGENCY DIRECTORY -->
+
+<section class="contacts-section directory-section">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            01 — EMERGENCY HELPLINE DIRECTORY
+        </span>
+
+        <h2 class="contacts-heading">
+            Find the right assistance.
+        </h2>
+
+        <p class="section-description">
+            Search emergency services or filter contacts
+            by the type of assistance you need.
+        </p>
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="directory-controls">
+
+            <div class="directory-search">
+
+                <label for="contact-search">
+                    Search Emergency Contacts
+                </label>
+
+                <input id="contact-search"
+                       type="search"
+                       placeholder="Search name, number or service..."
+                       @bind="SearchText"
+                       @bind:event="oninput" />
+
+            </div>
+
+            <div class="directory-filter">
+
+                <label for="contact-category">
+                    Filter by Category
+                </label>
+
+                <select id="contact-category"
+                        @bind="SelectedCategory">
+
+                    <option value="All Categories">
+                        All Categories
+                    </option>
+
+                    @foreach (var category in Categories)
+                    {
+                        <option value="@category">
+                            @category
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <button type="button"
+                    class="directory-reset"
+                    @onclick="ResetFilters">
+
+                Reset Filters
+
+            </button>
+
+        </div>
+
+        <div class="directory-result-count"
+             aria-live="polite">
+
+            Showing @FilteredContacts.Count()
+            of @Contacts.Count emergency services
+
+        </div>
+
+        <!-- CONTACT CARDS -->
+        @if (!FilteredContacts.Any())
+        {
+            <div class="directory-empty">
+
+                <div>🔍</div>
+
+                <h3>No matching contacts found.</h3>
+
+                <p>
+                    Try searching for a different
+                    service, category or number.
+                </p>
+
+                <button type="button"
+                        class="dr-button dr-primary"
+                        @onclick="ResetFilters">
+
+                    Clear Search
+
+                </button>
+
+            </div>
+        }
+        else
+        {
+            <div class="contact-grid">
+
+                @foreach (var contact in FilteredContacts)
+                {
+                    <article class="contact-card"
+                             @key="contact.Number">
+
+                        <div class="contact-card-top">
+
+                            <div class="contact-icon">
+                                @contact.Icon
+                            </div>
+
+                            <span class="contact-category">
+                                @contact.Category
+                            </span>
+
+                        </div>
+
+                        <h3>@contact.Name</h3>
+
+                        <p>@contact.Description</p>
+
+                        <div class="contact-bottom">
+
+                            <div>
+
+                                <span class="contact-number-label">
+                                    Helpline Number
+                                </span>
+
+                                <strong class="contact-number">
+                                    @contact.Number
+                                </strong>
+
+                            </div>
+
+                            <a href="@($"tel:{contact.Number}")"
+                               class="contact-call"
+                               aria-label="@($"Call {contact.Name} at {contact.Number}")">
+
+                                ☎ Call
+
+                            </a>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+        <div class="directory-note">
+
+            <strong>Important:</strong>
+
+            Supplementary helplines may have regional
+            or service-specific limitations. If you need
+            immediate emergency assistance, prioritise 112.
+
+            Call buttons require a supported phone
+            or calling application.
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- EMERGENCY CALL GUIDANCE -->
+
+<section class="contacts-section">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            02 — COMMUNICATE CLEARLY
+        </span>
+
+        <h2 class="contacts-heading">
+            What to say when calling for help.
+        </h2>
+
+        <p class="section-description">
+            Providing clear information can help
+            emergency responders understand your situation.
+        </p>
+
+        <div class="call-guide-grid">
+
+            @for (int i = 0; i < CallGuidance.Length; i++)
+            {
+                <article class="call-guide-card">
+
+                    <div class="call-guide-number">
+                        @((i + 1).ToString("D2"))
+                    </div>
+
+                    <h3>@CallGuidance[i].Title</h3>
+
+                    <p>@CallGuidance[i].Description</p>
+
+                </article>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- OFFICIAL DISASTER RESOURCES -->
+
+<section class="contacts-section resources-section">
+
+    <div class="dr-container">
+
+        <span class="section-label">
+            03 — TRUSTED INFORMATION
+        </span>
+
+        <h2 class="contacts-heading">
+            Stay informed with official resources.
+        </h2>
+
+        <p class="section-description">
+            Access government websites for disaster
+            warnings, weather forecasts and emergency
+            management information.
+        </p>
+
+        <div class="resource-grid">
+
+            @foreach (var resource in Resources)
+            {
+                <article class="resource-card">
+
+                    <div class="contact-icon">
+                        @resource.Icon
+                    </div>
+
+                    <span class="resource-organisation">
+                        @resource.Organisation
+                    </span>
+
+                    <h3>@resource.Name</h3>
+
+                    <p>@resource.Description</p>
+
+                    <a href="@resource.Url"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="resource-link">
+
+                        Visit Official Website ↗
+
+                    </a>
+
+                </article>
+            }
+
+        </div>
+
+        <div class="resource-disclaimer">
+
+            <h3>About this information</h3>
+
+            <p>
+                DisasterReady provides an educational
+                directory of emergency services.
+                It does not operate emergency services,
+                dispatch responders or receive live
+                disaster alerts.
+            </p>
+
+            <p>
+                Helpline information was checked against
+                official government resources on
+                28 November 2026. Refer to the official
+                websites for the latest information.
+            </p>
+
+            <a href="https://www.india.gov.in/directory/helpline"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                View official government helpline directory ↗
+
+            </a>
+
+        </div>
+
+        <a href="/" class="dr-button dr-primary">
+
+            ← Return to Home
+
+        </a>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Retrieve all emergency contacts.
+    private readonly List<EmergencyContactInfo> Contacts =
+        EmergencyData.GetContacts();
+
+    // Retrieve all available categories.
+    private readonly List<string> Categories =
+        EmergencyData.GetCategories();
+
+    // Retrieve official disaster resources.
+    private readonly List<DisasterResource> Resources =
+        EmergencyData.GetResources();
+
+    // Current search text.
+    private string SearchText = "";
+
+    // Current selected category.
+    private string SelectedCategory = "All Categories";
+
+    // Filter emergency contacts using LINQ.
+    private IEnumerable<EmergencyContactInfo> FilteredContacts =>
+        Contacts.Where(contact =>
+
+            // Match the selected category.
+            (
+                SelectedCategory == "All Categories" ||
+                contact.Category == SelectedCategory
+            )
+
+            &&
+
+            // Match the search query.
+            (
+                string.IsNullOrWhiteSpace(SearchText) ||
+
+                contact.Name.Contains(
+                    SearchText.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ) ||
+
+                contact.Number.Contains(
+                    SearchText.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ) ||
+
+                contact.Category.Contains(
+                    SearchText.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ) ||
+
+                contact.Description.Contains(
+                    SearchText.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
+        );
+
+    // Reset the search and category filter.
+    private void ResetFilters()
+    {
+        SearchText = "";
+
+        SelectedCategory = "All Categories";
+    }
+
+    // Model for emergency call guidance.
+    private record Guidance(
+        string Title,
+        string Description
+    );
+
+    // Information users should communicate.
+    private readonly Guidance[] CallGuidance =
+    {
+        new(
+            "Give Your Location",
+            "Provide your address, nearby landmarks and the location where assistance is required."
+        ),
+
+        new(
+            "Describe the Emergency",
+            "Clearly explain what happened and the type of emergency assistance needed."
+        ),
+
+        new(
+            "Explain the Situation",
+            "Mention known injuries, people requiring assistance and any immediate hazards."
+        ),
+
+        new(
+            "Follow Instructions",
+            "Provide a callback number, answer the operator's questions and follow their instructions."
+        )
+    };
+}

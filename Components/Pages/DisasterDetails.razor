@@ -1,0 +1,218 @@
+﻿@page "/awareness/{Id}"
+
+@using DisasterReady.Models
+@using DisasterReady.Data
+
+<PageTitle>@(disaster?.Name ?? "Disaster Awareness") | DisasterReady</PageTitle>
+
+@if (disaster == null)
+{
+    <section class="dr-section">
+        <div class="dr-container">
+
+            <h2>Disaster not found.</h2>
+
+            <p>
+                The requested disaster information
+                is currently unavailable.
+            </p>
+
+            <a href="/#awareness"
+               class="dr-button dr-primary">
+                ← Back to Awareness
+            </a>
+
+        </div>
+    </section>
+}
+else
+{
+    <!-- Disaster header -->
+
+    <section class="detail-hero">
+
+        <div class="dr-container">
+
+            <a href="/#awareness" class="back-link">
+                ← All Disasters
+            </a>
+
+            <div class="detail-hero-content">
+
+                <div class="detail-icon">
+                    @disaster.Icon
+                </div>
+
+                <div>
+
+                    <span class="detail-label">
+                        DISASTER AWARENESS GUIDE
+                    </span>
+
+                    <h1>@disaster.Name</h1>
+
+                    <p>@disaster.Description</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="dr-section">
+
+        <div class="dr-container">
+
+            <!-- Common risks -->
+
+            <span class="section-label">
+                UNDERSTAND THE HAZARD
+            </span>
+
+            <h2>Common Risks</h2>
+
+            <div class="risk-grid">
+
+                @foreach (var risk in disaster.Risks)
+                {
+                    <div class="risk-card">
+
+                        <span>⚠</span>
+
+                        @risk
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- Before, during and after -->
+
+            <div class="guide-grid">
+
+                <article class="guide-card before-card">
+
+                    <div class="guide-number">01</div>
+
+                    <h3>Before</h3>
+
+                    <p>Prepare yourself in advance.</p>
+
+                    <ul>
+                        @foreach (var item in disaster.Before)
+                        {
+                            <li>@item</li>
+                        }
+                    </ul>
+
+                </article>
+
+                <article class="guide-card during-card">
+
+                    <div class="guide-number">02</div>
+
+                    <h3>During</h3>
+
+                    <p>Respond safely and calmly.</p>
+
+                    <ul>
+                        @foreach (var item in disaster.During)
+                        {
+                            <li>@item</li>
+                        }
+                    </ul>
+
+                </article>
+
+                <article class="guide-card after-card">
+
+                    <div class="guide-number">03</div>
+
+                    <h3>After</h3>
+
+                    <p>Recover and stay informed.</p>
+
+                    <ul>
+                        @foreach (var item in disaster.After)
+                        {
+                            <li>@item</li>
+                        }
+                    </ul>
+
+                </article>
+
+            </div>
+
+            <!-- Safety warnings -->
+
+            <div class="avoid-card">
+
+                <h3>⚠ Things You Should Avoid</h3>
+
+                <ul>
+                    @foreach (var item in disaster.Avoid)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+
+            </div>
+
+            <!-- Official resources -->
+
+            <div class="official-resource">
+
+                <div>
+
+                    <h3>Stay informed. Stay safe.</h3>
+
+                    <p>
+                        This guide is for educational purposes.
+                        Always follow official emergency
+                        instructions during an actual disaster.
+                    </p>
+
+                </div>
+
+                <a href="https://sachet.ndma.gov.in/DosDont"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="dr-button dr-primary">
+
+                    Official Safety Guidelines ↗
+
+                </a>
+
+            </div>
+
+            <a href="/#awareness"
+               class="dr-button dr-primary">
+
+                ← Explore Other Disasters
+
+            </a>
+
+        </div>
+
+    </section>
+}
+
+@code {
+
+    // Receives the disaster ID from the website URL.
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    // Stores the selected disaster.
+    private Disaster? disaster;
+
+    // Executes whenever the URL parameter changes.
+    protected override void OnParametersSet()
+    {
+        disaster = DisasterData.GetById(
+            Id.ToLowerInvariant()
+        );
+    }
+}

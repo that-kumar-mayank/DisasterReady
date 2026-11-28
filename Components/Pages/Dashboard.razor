@@ -1,0 +1,983 @@
+﻿@page "/dashboard"
+
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [ExcludeFromInteractiveRouting]
+
+@using DisasterReady.Data
+@using DisasterReady.Models
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Text.Json
+
+@inject AuthenticationStateProvider AuthState
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ILogger<Dashboard> Logger
+
+<PageTitle>My Dashboard | DisasterReady</PageTitle>
+
+<!-- DASHBOARD HEADER -->
+
+<section class="detail-hero">
+
+    <div class="dr-container">
+
+        <a href="/" class="back-link">
+            ← Back to Home
+        </a>
+
+        <div class="detail-hero-content">
+
+            <div class="detail-icon">📊</div>
+
+            <div>
+
+                <span class="detail-label">
+                    YOUR PERSONAL DASHBOARD
+                </span>
+
+                <h1>
+
+                    Welcome back@(string.IsNullOrWhiteSpace(DisplayName)
+                                            ? ""
+                                            : $", {DisplayName}").
+
+                </h1>
+
+                <p>
+
+                    Track your learning, monitor your preparedness
+                    and continue building your confidence.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="dr-container">
+
+        @if (!Loaded)
+        {
+            <div class="dash-card" role="status">
+
+                Loading your personal dashboard...
+
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Error))
+        {
+            <div class="dash-card" role="alert">
+
+                <h2>Unable to load your dashboard.</h2>
+
+                <p>@Error</p>
+
+                <a href="/account/login"
+                   data-enhance-nav="false"
+                   class="dr-button dr-primary">
+
+                    Sign In Again
+
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <!-- =====================================
+                 PREPAREDNESS OVERVIEW
+                 ===================================== -->
+
+            <span class="section-label">
+                01 — PERSONAL PREPAREDNESS
+            </span>
+
+            <h2 class="dash-heading">
+                Your preparedness at a glance.
+            </h2>
+
+            <div class="dash-stat-grid"
+                 style="grid-template-columns:
+                repeat(auto-fit,minmax(220px,1fr));">
+
+                <!-- CHECKLIST PROGRESS -->
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">✅</div>
+
+                    <strong>
+                        @(ChecklistPercent)%
+                    </strong>
+
+                    <span>Preparedness Checklist</span>
+
+                    <div class="progress-track"
+                         role="progressbar"
+                         aria-label="Preparedness checklist progress"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="@ChecklistPercent">
+
+                        <div class="progress-fill"
+                             style="@($"width:{ChecklistPercent}%")">
+                        </div>
+
+                    </div>
+
+                    <p>
+                        @GetProgressText("checklist", 5)
+                    </p>
+
+                    <p>
+                        @GetUpdatedText("checklist")
+                    </p>
+
+                    <a href="/#preparedness"
+                       class="learn-more">
+
+                        Continue Preparing →
+
+                    </a>
+
+                </article>
+
+                <!-- EMERGENCY KIT PROGRESS -->
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">🎒</div>
+
+                    <strong>
+                        @(KitPercent)%
+                    </strong>
+
+                    <span>Emergency Kit Builder</span>
+
+                    <div class="progress-track"
+                         role="progressbar"
+                         aria-label="Emergency kit progress"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="@KitPercent">
+
+                        <div class="progress-fill"
+                             style="@($"width:{KitPercent}%")">
+                        </div>
+
+                    </div>
+
+                    <p>
+                        @GetProgressText("emergency-kit", 20)
+                    </p>
+
+                    <p>
+                        @GetUpdatedText("emergency-kit")
+                    </p>
+
+                    <a href="/emergency-kit"
+                       class="learn-more">
+
+                        Manage Emergency Kit →
+
+                    </a>
+
+                </article>
+
+                <!-- FAMILY EMERGENCY PLAN -->
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">👨‍👩‍👧‍👦</div>
+
+                    <strong style="font-size:30px;">
+
+                        @(HasFamilyPlan
+                            ? "Saved"
+                            : "Not saved")
+
+                    </strong>
+
+                    <span>Family Emergency Plan</span>
+
+                    <p>
+
+                        @(HasFamilyPlan
+                            ? "Your emergency plan is stored in your account."
+                            : "Create and save your household emergency plan.")
+
+                    </p>
+
+                    <p>
+                        @GetUpdatedText("family-plan")
+                    </p>
+
+                    <a href="/family-plan"
+                       class="learn-more">
+
+                        @(HasFamilyPlan
+                            ? "Manage Your Plan →"
+                            : "Create Your Plan →")
+
+                    </a>
+
+                </article>
+
+            </div>
+
+            <p class="dash-note"
+               style="margin-bottom:40px;">
+
+                Preparedness percentages reflect
+                self-reported checklist completion.
+                They do not certify actual emergency readiness.
+
+            </p>
+
+            <!-- =====================================
+                 LEARNING OVERVIEW
+                 ===================================== -->
+
+            <span class="section-label">
+                02 — LEARNING OVERVIEW
+            </span>
+
+            <h2 class="dash-heading">
+                Your learning progress.
+            </h2>
+
+            <div class="dash-stat-grid">
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">🧠</div>
+
+                    <strong>@Quizzes.Count</strong>
+
+                    <span>Saved Quiz Attempts</span>
+
+                </article>
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">📈</div>
+
+                    <strong>
+
+                        @FormatAverage(
+                            Quizzes.Select(q => q.Accuracy)
+                        )
+
+                    </strong>
+
+                    <span>Average Quiz Accuracy</span>
+
+                </article>
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">🏆</div>
+
+                    <strong>
+
+                        @(Quizzes.Count == 0
+                            ? "—"
+                            : $"{Quizzes.Max(q => q.Accuracy)}%")
+
+                    </strong>
+
+                    <span>Best Quiz Accuracy</span>
+
+                </article>
+
+                <article class="dash-card dash-stat">
+
+                    <div class="disaster-icon">🎯</div>
+
+                    <strong>@Simulations.Count</strong>
+
+                    <span>Saved Simulations</span>
+
+                </article>
+
+            </div>
+
+            <!-- =====================================
+                 CATEGORY AND SIMULATION ANALYTICS
+                 ===================================== -->
+
+            <div class="dash-workspace">
+
+                <!-- DISASTER-WISE PERFORMANCE -->
+
+                <article class="dash-card">
+
+                    <span class="section-label">
+                        03 — CATEGORY ANALYTICS
+                    </span>
+
+                    <h2>Disaster-wise quiz performance</h2>
+
+                    <p>
+
+                        Correct answers divided by all answered
+                        questions in each disaster category,
+                        including full quizzes.
+
+                    </p>
+
+                    @foreach (var category in QuizData.GetCategories())
+                    {
+                        var rows = CategoryScores
+                            .Where(x => x.Category == category)
+                            .ToList();
+
+                        int total = rows.Sum(x => x.Total);
+
+                        int correct = rows.Sum(x => x.Correct);
+
+                        int percent = total == 0
+                            ? 0
+                            : (int)Math.Round(
+                                correct * 100.0 / total
+                            );
+
+                        <div class="dash-category">
+
+                            <div class="dash-category-label">
+
+                                <strong>@category</strong>
+
+                                <span>
+
+                                    @(total == 0
+                                        ? "Not attempted"
+                                        : $"{correct}/{total} · {percent}%")
+
+                                </span>
+
+                            </div>
+
+                            <div class="progress-track"
+                                 role="progressbar"
+                                 aria-label="@category"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"
+                                 aria-valuenow="@percent">
+
+                                <div class="progress-fill"
+                                     style="@($"width:{percent}%")">
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </article>
+
+                <!-- SIMULATION PERFORMANCE -->
+
+                <article class="dash-card">
+
+                    <span class="section-label">
+                        04 — SIMULATION TRAINING
+                    </span>
+
+                    <h2>Decision-making performance</h2>
+
+                    <div class="dash-sim-score">
+
+                        <span>Average decision accuracy</span>
+
+                        <strong>
+
+                            @FormatAverage(
+                                Simulations.Select(s => s.Accuracy)
+                            )
+
+                        </strong>
+
+                    </div>
+
+                    <div class="dash-sim-score">
+
+                        <span>Total points earned</span>
+
+                        <strong>
+                            @Simulations.Sum(s => s.Points)
+                        </strong>
+
+                    </div>
+
+                    <div class="dash-sim-score">
+
+                        <span>Recommended decisions</span>
+
+                        <strong>
+
+                            @Simulations.Sum(s => s.CorrectDecisions)
+                            /
+                            @Simulations.Sum(s => s.TotalStages)
+
+                        </strong>
+
+                    </div>
+
+                    <div class="dash-sim-score">
+
+                        <span>Total quiz questions answered</span>
+
+                        <strong>
+                            @Quizzes.Sum(q => q.TotalQuestions)
+                        </strong>
+
+                    </div>
+
+                    <h3>Continue learning</h3>
+
+                    <div class="dash-actions">
+
+                        <a href="/quiz"
+                           class="dr-button dr-primary">
+
+                            Take a Quiz →
+
+                        </a>
+
+                        <a href="/scenario"
+                           class="dr-button dr-primary">
+
+                            Start a Simulation →
+
+                        </a>
+
+                    </div>
+
+                    <p class="dash-note">
+
+                        Scores reflect educational exercises,
+                        not actual emergency readiness.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+            <!-- =====================================
+                 QUIZ HISTORY
+                 ===================================== -->
+
+            <article class="dash-card dash-history">
+
+                <span class="section-label">
+                    05 — QUIZ HISTORY
+                </span>
+
+                <h2>Your saved quizzes</h2>
+
+                @if (Quizzes.Count == 0)
+                {
+                    <div class="dash-empty">
+
+                        No saved quiz attempts yet.
+                        Complete a quiz while signed in.
+
+                        <br />
+
+                        <a href="/quiz">
+
+                            Start your first quiz →
+
+                        </a>
+
+                    </div>
+                }
+                else
+                {
+                    <p>
+
+                        Showing up to the 20 most recent attempts.
+                        Summary statistics use all saved attempts.
+
+                    </p>
+
+                    <div class="dash-table-wrap">
+
+                        <table class="dash-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Category</th>
+                                    <th>Correct</th>
+                                    <th>Incorrect</th>
+                                    <th>Accuracy</th>
+                                    <th>Completed (UTC)</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var quiz in Quizzes.Take(20))
+                                {
+                                    <tr>
+
+                                        <td>@quiz.Category</td>
+
+                                        <td>
+
+                                            @quiz.CorrectAnswers
+                                            /
+                                            @quiz.TotalQuestions
+
+                                        </td>
+
+                                        <td>
+                                            @quiz.IncorrectAnswers
+                                        </td>
+
+                                        <td>
+
+                                            <strong class="dash-blue">
+                                                @(quiz.Accuracy)%
+                                            </strong>
+
+                                        </td>
+
+                                        <td>
+
+                                            @quiz.CompletedAtUtc.ToString(
+                                                "dd MMM yyyy, HH:mm"
+                                            )
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </article>
+
+            <!-- =====================================
+                 SIMULATION HISTORY
+                 ===================================== -->
+
+            <article class="dash-card dash-history">
+
+                <span class="section-label">
+                    06 — SIMULATION HISTORY
+                </span>
+
+                <h2>Your saved scenarios</h2>
+
+                @if (Simulations.Count == 0)
+                {
+                    <div class="dash-empty">
+
+                        No saved simulations yet.
+                        Complete a scenario while signed in.
+
+                        <br />
+
+                        <a href="/scenario">
+
+                            Start your first simulation →
+
+                        </a>
+
+                    </div>
+                }
+                else
+                {
+                    <p>
+
+                        Showing up to the 20 most recent simulations.
+
+                    </p>
+
+                    <div class="dash-table-wrap">
+
+                        <table class="dash-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Disaster</th>
+                                    <th>Recommended Decisions</th>
+                                    <th>Points</th>
+                                    <th>Accuracy</th>
+                                    <th>Completed (UTC)</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var sim in Simulations.Take(20))
+                                {
+                                    <tr>
+
+                                        <td>@sim.Category</td>
+
+                                        <td>
+
+                                            @sim.CorrectDecisions
+                                            /
+                                            @sim.TotalStages
+
+                                        </td>
+
+                                        <td>@sim.Points</td>
+
+                                        <td>
+
+                                            <strong class="dash-blue">
+                                                @(sim.Accuracy)%
+                                            </strong>
+
+                                        </td>
+
+                                        <td>
+
+                                            @sim.CompletedAtUtc.ToString(
+                                                "dd MMM yyyy, HH:mm"
+                                            )
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </article>
+
+            <!-- =====================================
+                 QUICK ACCESS TOOLS
+                 ===================================== -->
+
+            <article class="dash-card dash-history">
+
+                <span class="section-label">
+                    07 — QUICK ACCESS
+                </span>
+
+                <h2>Continue your preparedness journey.</h2>
+
+                <p>
+
+                    Access your emergency preparedness
+                    tools and official disaster resources.
+
+                </p>
+
+                <div class="dash-actions">
+
+                    <a href="/#preparedness"
+                       class="dash-tool">
+
+                        ✓ Preparedness Checklist
+
+                    </a>
+
+                    <a href="/emergency-kit"
+                       class="dash-tool">
+
+                        🎒 Emergency Kit
+
+                    </a>
+
+                    <a href="/family-plan"
+                       class="dash-tool">
+
+                        👥 Family Emergency Plan
+
+                    </a>
+
+                    <a href="/emergency-contacts"
+                       class="dash-tool">
+
+                        📞 Emergency Contacts
+
+                    </a>
+
+                    <a href="/#awareness"
+                       class="dash-tool">
+
+                        🌍 Disaster Awareness
+
+                    </a>
+
+                </div>
+
+            </article>
+        }
+
+    </div>
+
+</section>
+
+@code {
+
+    // =========================================
+    // DASHBOARD DATA
+    // =========================================
+
+    private List<QuizAttempt> Quizzes = new();
+
+    private List<ScenarioAttempt> Simulations = new();
+
+    private List<TrainingCategoryScore> CategoryScores = new();
+
+    private List<SavedProgress> Preparedness = new();
+
+    private string DisplayName = "";
+
+    private string Error = "";
+
+    private bool Loaded;
+
+    // Only retrieve preparedness summary information.
+    // The dashboard does not need personal family details.
+    private record SavedProgress(
+        string Module,
+        int Completed,
+        int Total,
+        DateTime UpdatedAtUtc
+    );
+
+    // =========================================
+    // PREPAREDNESS CALCULATIONS
+    // =========================================
+
+    private int ChecklistPercent =>
+        GetPercentage("checklist");
+
+    private int KitPercent =>
+        GetPercentage("emergency-kit");
+
+    private bool HasFamilyPlan =>
+        Preparedness.Any(r => r.Module == "family-plan");
+
+    // Retrieve the percentage for a module.
+    private int GetPercentage(string module)
+    {
+        var record = Preparedness.FirstOrDefault(
+            r => r.Module == module
+        );
+
+        if (record == null || record.Total <= 0)
+        {
+            return 0;
+        }
+
+        return Math.Clamp(
+            (int)Math.Round(
+                record.Completed * 100.0 / record.Total
+            ),
+            0,
+            100
+        );
+    }
+
+    // Format completed items.
+    private string GetProgressText(
+        string module,
+        int defaultTotal)
+    {
+        var record = Preparedness.FirstOrDefault(
+            r => r.Module == module
+        );
+
+        return record == null
+            ? $"0 of {defaultTotal} items completed"
+            : $"{record.Completed} of {record.Total} items completed";
+    }
+
+    // Display the date of the most recent save.
+    private string GetUpdatedText(string module)
+    {
+        var record = Preparedness.FirstOrDefault(
+            r => r.Module == module
+        );
+
+        return record == null
+            ? "No saved information yet"
+            : $"Last saved: {record.UpdatedAtUtc:dd MMM yyyy, HH:mm} UTC";
+    }
+
+    // =========================================
+    // LOAD PERSONAL DASHBOARD
+    // =========================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var principal =
+                (await AuthState.GetAuthenticationStateAsync())
+                .User;
+
+            await using var db =
+                await DbFactory.CreateDbContextAsync();
+
+            var userId =
+                await UserProgressAccess.GetUserIdAsync(
+                    principal,
+                    db
+                );
+
+            if (userId == null)
+            {
+                Error = "A valid signed-in account is required.";
+
+                return;
+            }
+
+            // Extract display name.
+            DisplayName =
+                principal.Identity?.Name?.Split('@')[0] ?? "";
+
+            // =====================================
+            // LOAD PREPAREDNESS STATISTICS
+            // =====================================
+
+            Preparedness = await db.PreparednessRecords
+                .AsNoTracking()
+                .Where(r => r.UserId == userId)
+                .Select(r => new SavedProgress(
+                    r.Module,
+                    r.Completed,
+                    r.Total,
+                    r.UpdatedAtUtc
+                ))
+                .ToListAsync();
+
+            // =====================================
+            // LOAD QUIZ ATTEMPTS
+            // =====================================
+
+            Quizzes = await db.QuizAttempts
+                .AsNoTracking()
+                .Where(q => q.UserId == userId)
+                .OrderByDescending(q => q.CompletedAtUtc)
+                .ThenByDescending(q => q.Id)
+                .ToListAsync();
+
+            // =====================================
+            // LOAD SIMULATION ATTEMPTS
+            // =====================================
+
+            Simulations = await db.ScenarioAttempts
+                .AsNoTracking()
+                .Where(s => s.UserId == userId)
+                .OrderByDescending(s => s.CompletedAtUtc)
+                .ThenByDescending(s => s.Id)
+                .ToListAsync();
+
+            // =====================================
+            // CATEGORY-WISE PERFORMANCE
+            // =====================================
+
+            foreach (var attempt in Quizzes)
+            {
+                if (!string.IsNullOrWhiteSpace(
+                    attempt.CategoryBreakdownJson))
+                {
+                    try
+                    {
+                        var scores =
+                            JsonSerializer.Deserialize<
+                                List<TrainingCategoryScore>>(
+                                    attempt.CategoryBreakdownJson
+                                );
+
+                        if (scores != null)
+                        {
+                            CategoryScores.AddRange(
+                                scores.Where(s =>
+                                    s.Total > 0 &&
+                                    s.Correct >= 0 &&
+                                    s.Correct <= s.Total)
+                            );
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        Logger.LogWarning(
+                            "Invalid category data for quiz {Id}.",
+                            attempt.Id
+                        );
+                    }
+                }
+                else if (
+                    attempt.Category != "All Disasters" &&
+                    attempt.TotalQuestions > 0 &&
+                    attempt.CorrectAnswers >= 0 &&
+                    attempt.CorrectAnswers <= attempt.TotalQuestions)
+                {
+                    CategoryScores.Add(
+                        new TrainingCategoryScore(
+                            attempt.Category,
+                            attempt.CorrectAnswers,
+                            attempt.TotalQuestions
+                        )
+                    );
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Unable to load personal dashboard."
+            );
+
+            Error =
+                "Unable to retrieve your dashboard. " +
+                "Check the database migration and refresh the page.";
+        }
+        finally
+        {
+            Loaded = true;
+        }
+    }
+
+    // =========================================
+    // AVERAGE SCORE
+    // =========================================
+
+    private static string FormatAverage(
+        IEnumerable<int> values)
+    {
+        var scores = values.ToList();
+
+        return scores.Count == 0
+            ? "—"
+            : $"{Math.Round(scores.Average())}%";
+    }
+}
