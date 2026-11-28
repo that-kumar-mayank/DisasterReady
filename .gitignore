@@ -50,3 +50,13 @@ TestResults/
 # Operating system files
 Thumbs.db
 .DS_Store
+
+# Deployment credentials
+*.publishSettings
+*.pubxml
+*.pubxml.user
+
+# Private hosting files
+private/
+keys/
+DataProtection-Keys/

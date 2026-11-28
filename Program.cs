@@ -1,12 +1,80 @@
-
 using DisasterReady.Components;
 using DisasterReady.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// =========================================
+// HOSTING ENVIRONMENT
+// =========================================
+
+bool isHosted =
+    builder.Environment.IsProduction() &&
+    builder.Configuration.GetValue<bool>(
+        "Deployment:MonsterAsp"
+    );
+
+// =========================================
+// DATABASE LOCATION
+// =========================================
+
+string databasePath;
+
+if (isHosted)
+{
+    // Permanent private server directory.
+    var privatePath = Path.GetFullPath(
+        Path.Combine(
+            builder.Environment.ContentRootPath,
+            "..",
+            "private"
+        )
+    );
+
+    Directory.CreateDirectory(privatePath);
+
+    databasePath = Path.Combine(
+        privatePath,
+        "DisasterReady.db"
+    );
+
+    // Verify that the server database exists.
+    if (!File.Exists(databasePath))
+    {
+        throw new InvalidOperationException(
+            "The hosting database has not been uploaded."
+        );
+    }
+
+    // Permanent Data Protection keys.
+    var keysPath = Path.Combine(
+        privatePath,
+        "keys"
+    );
+
+    Directory.CreateDirectory(keysPath);
+
+    builder.Services.AddDataProtection()
+        .SetApplicationName("DisasterReady")
+        .PersistKeysToFileSystem(
+            new DirectoryInfo(keysPath)
+        )
+        .SetDefaultKeyLifetime(
+            TimeSpan.FromDays(90)
+        );
+}
+else
+{
+    // Existing local development database.
+    databasePath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        "DisasterReady.db"
+    );
+}
 
 // =========================================
 // BLAZOR SERVICES
@@ -17,29 +85,29 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddCascadingAuthenticationState();
 
-// Periodically revalidate interactive authentication.
 builder.Services.AddScoped<
     AuthenticationStateProvider,
     IdentityRevalidationProvider>();
 
 // =========================================
-// SQLITE DATABASE
+// SQLITE CONFIGURATION
 // =========================================
-
-var databasePath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "DisasterReady.db"
-);
 
 var connectionString =
     new SqliteConnectionStringBuilder
     {
-        DataSource = databasePath
+        DataSource = databasePath,
+
+        ForeignKeys = true,
+
+        Mode = isHosted
+            ? SqliteOpenMode.ReadWrite
+            : SqliteOpenMode.ReadWriteCreate
+
     }.ToString();
 
 builder.Services.AddDbContextFactory<ApplicationDbContext>(
-    options =>
-        options.UseSqlite(connectionString)
+    options => options.UseSqlite(connectionString)
 );
 
 // =========================================
@@ -49,25 +117,26 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(
 builder.Services
     .AddIdentity<IdentityUser, IdentityRole>(options =>
     {
-        // Require unique email addresses.
         options.User.RequireUniqueEmail = true;
 
-        // Password requirements.
         options.Password.RequiredLength = 10;
+
         options.Password.RequireDigit = true;
+
         options.Password.RequireLowercase = true;
+
         options.Password.RequireUppercase = true;
+
         options.Password.RequireNonAlphanumeric = true;
 
-        // Account lockout configuration.
         options.Lockout.AllowedForNewUsers = true;
+
         options.Lockout.MaxFailedAccessAttempts = 5;
 
         options.Lockout.DefaultLockoutTimeSpan =
             TimeSpan.FromMinutes(5);
 
-        // Email verification is disabled for
-        // local project demonstration.
+        // Educational demonstration accounts.
         options.SignIn.RequireConfirmedEmail = false;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -77,7 +146,6 @@ builder.Services
 // SECURITY STAMP VALIDATION
 // =========================================
 
-// Revalidate Identity authentication cookies.
 builder.Services.Configure<
     SecurityStampValidatorOptions>(options =>
     {
@@ -110,7 +178,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// Enable authorization.
 builder.Services.AddAuthorization();
 
 // =========================================
@@ -133,17 +200,36 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// Handle missing pages and empty error responses.
 app.UseStatusCodePagesWithReExecute(
     "/not-found",
     createScopeForStatusCodePages: true
 );
 
+app.UseHttpsRedirection();
+
+// Require HTTPS for hosted requests.
+if (isHosted)
+{
+    app.Use(async (context, next) =>
+    {
+        if (!context.Request.IsHttps)
+        {
+            context.Response.StatusCode = 403;
+
+            await context.Response.WriteAsync(
+                "DisasterReady requires HTTPS."
+            );
+
+            return;
+        }
+
+        await next();
+    });
+}
+
 // =========================================
 // SECURITY MIDDLEWARE
 // =========================================
-
-app.UseHttpsRedirection();
 
 app.UseAuthentication();
 

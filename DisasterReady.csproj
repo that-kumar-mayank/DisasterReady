@@ -19,5 +19,13 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+	<ItemGroup>
+		<Content Update="**/*.db;**/*.db-wal;**/*.db-shm;**/*.db-journal;**/*.publishSettings;private/**/*;keys/**/*;DataProtection-Keys/**/*">
+			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
+		</Content>
 
+		<None Update="**/*.db;**/*.db-wal;**/*.db-shm;**/*.db-journal;**/*.publishSettings;private/**/*;keys/**/*;DataProtection-Keys/**/*">
+			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
 </Project>
